@@ -8,7 +8,7 @@ From the perspective of the authors, it is a common occurrence that, during larg
 
 ### Problem Description
 
-We are trying to propose a solution to a group-allocation problem (formally *hedonistic coalitions*) where we have some $n$ agents input their preferences over all the other agents in the group, then we will output some group matching. We will judge our algorithm on the following criteria over some datasets (likely to use the datasets as in *Mechanism Design for Team Formation* in their experiments section): Pareto Optimality, Stability, and Runtime (can we get an output in time linear to the input $O(n^2)$).
+We are trying to propose a solution to a group-allocation problem (formally *hedonistic coalitions*) where we have some $n$ agents input their preferences over all the other agents in the group, then we will output some group matching. We will judge our algorithm on the following criteria over some datasets (likely to use the datasets as in *Mechanism Design for Team Formation* in their experiments section): Pareto Optimality, Stability, and Runtime (can we get an output in time linear to the input O(n^2).
 
 ### Background
 
