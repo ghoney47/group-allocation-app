@@ -18,30 +18,35 @@ python3 -m venv .venv
 .venv/bin/pytest backend/tests
 ```
 
-Only `ttc.py` depends on `prefs.py`. `da.py` stands alone. Nothing imports
-upward.
+Only `ttc.py` imports `prefs.py`. `da.py` imports nothing from the package — the
+caller converts allocations to rankings with `prefs.ranking_from_allocation`
+before calling it, so the dependency is in the call site rather than the module.
+Nothing imports upward.
 
 ---
 
-## The two mechanisms take different input
+## One input, used two ways
 
-This is the easiest thing to get wrong, so it is worth stating plainly.
+Agents always submit the same thing: a budget allocation over all other agents.
+Both mechanisms run off that one roster. What differs is how much of it each
+mechanism chooses to use.
 
-| | Group allocation (`ttc.py`) | 1:1 matching (`da.py`) |
-|---|---|---|
-| Input | budget allocations | ordinal rankings |
-| Budget `B` used? | yes | **no** |
-| Borda scoring used? | yes | **no** |
-| Pools? | no — one pool | **yes** — admin splits the roster in two |
+The group mechanism uses the **magnitudes** — the actual points, which is what
+makes the weighted-Borda scoring possible. Deferred acceptance uses only the
+**order** those points imply, discarding how far apart they are;
+`ranking_from_allocation` is how it gets there, sorting each agent's allocation
+descending (ties broken by agent id, which keeps it deterministic).
 
-Deferred acceptance needs two sides, each ranking the other. A single pool where
-anyone may pair with anyone is the *stable roommates* problem, which DA does not
-solve and where a stable matching is not even guaranteed to exist. The two-pool
-split is a modelling requirement, not a convenience.
+So an agent who writes 60/20/20 and an agent who writes 98/1/1 are
+indistinguishable to DA and very different to the group mechanism. That is a
+deliberate difference in what each mechanism is willing to assume about the
+numbers, not a difference in what gets collected.
 
-`ranking_from_allocation` exists so one roster of budget allocations can feed
-both mechanisms during testing without collecting preferences twice. It is a
-convenience; DA's contract still takes rankings.
+DA additionally needs the admin to split the roster into two pools. That is a
+modelling requirement, not a convenience: DA needs two sides, each ranking the
+other, and a single pool where anyone may pair with anyone is the *stable
+roommates* problem, which DA does not solve and where a stable matching is not
+even guaranteed to exist.
 
 ---
 
@@ -79,9 +84,11 @@ that is not the defect.
 | `group_score(alloc, group, agent)` | `Σ alloc[m][agent]` for `m` in group | no |
 | `ranking_from_allocation(alloc, agent)` | others sorted by `(-points, id)` | — |
 
-`agent_group_utility` is what the mechanism uses. `agent_score` remains exposed
-because it is the raw aggregation, and the evaluation harness will want it for
-welfare metrics (how many of an agent's points landed on its actual groupmates).
+`agent_group_utility` is what the group mechanism uses. `agent_score` remains
+exposed because it is the raw aggregation, and the evaluation harness will want
+it for welfare metrics (how many of an agent's points landed on its actual
+groupmates). `ranking_from_allocation` is how the same roster reaches `da.py`,
+which wants order rather than magnitude.
 
 **Why the two directions normalise differently** — see
 [the design doc](superpowers/specs/2026-12-04-ttc-utility-preferences-design.md),
@@ -198,9 +205,14 @@ deferred_acceptance(rankings, pool_a, pool_b) -> (pairs, unmatched, proposing_po
 ```
 
 Standard Gale-Shapley with pool A proposing. `rankings[i]` is agent `i`'s
-ordinal ranking of the **whole roster**; each one is filtered down to the
-opposite pool, preserving relative order, because the pools are not known when
-preferences are collected.
+ordinal ranking of the **whole roster**, normally obtained by running
+`ranking_from_allocation` over the same budget allocations the group mechanism
+uses. Each ranking is filtered down to the opposite pool, preserving relative
+order, because the pools are not known when preferences are collected.
+
+The function takes rankings rather than allocations because order is all it
+needs — it never consults a magnitude, so requiring one would overstate its
+input.
 
 - `pairs` — `(a_member, b_member)` tuples, sorted by `a_member`.
 - `unmatched` — surplus agents from either pool, sorted. **Returned, never
@@ -255,8 +267,7 @@ agent_group_utility(alloc, 4, [2, 3])  = 45.0  # what the mechanism uses
 group_score(alloc, [2, 3], 4)          = 70    # 40 + 30, deliberately not averaged
 ```
 
-Same roster through the 1:1 mechanism, with rankings derived from the
-allocations:
+The same roster through the 1:1 mechanism — same submissions, order only:
 
 ```python
 rankings = {a: ranking_from_allocation(alloc, a) for a in alloc}

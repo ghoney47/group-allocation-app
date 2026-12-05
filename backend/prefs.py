@@ -71,10 +71,11 @@ def group_score(alloc: Allocations, group: list[int], agent: int) -> int:
 def ranking_from_allocation(alloc: Allocations, agent: int) -> list[int]:
     """`agent`'s ordinal ranking of the others, best first.
 
-    Convenience only, so one roster of budget allocations can feed the 1:1
-    deferred-acceptance mechanism during testing without collecting ordinal
-    preferences separately. Ties break by agent id, which keeps it
-    deterministic; DA's own contract still takes rankings directly.
+    Agents only ever submit budget allocations; this is how that one roster
+    reaches the 1:1 deferred-acceptance mechanism, which uses the order the
+    points imply and discards how far apart they are. Ties break by agent id,
+    which keeps it deterministic. DA's own contract takes rankings because
+    order is all it consults — requiring allocations would overstate its input.
     """
     return sorted(alloc[agent], key=lambda other: (-alloc[agent][other], other))
 

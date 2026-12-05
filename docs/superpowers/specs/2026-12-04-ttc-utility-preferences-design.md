@@ -241,8 +241,10 @@ further mechanism change and needs its own amendment.
 
 ## Mechanism 1: Deferred Acceptance, 1:1
 
-Separate mechanism, separate input semantics. **Budgets and Borda scores are not
-used here** — DA runs on ordinal rankings.
+Same submissions as the group mechanism — agents always allocate a budget — but
+this mechanism uses only the **ordinal ranking those allocations imply**,
+discarding the magnitudes. Budgets and Borda scores are collected; DA just
+declines to read the numbers.
 
 - The admin splits the full roster into **two pools**. This split is what makes
   DA legal: DA requires two sides where each side ranks the other. (A single pool
@@ -304,9 +306,10 @@ Decisions made here without the authors, flagged so they can be checked:
    principled side to prefer; it is a documented arbitrary choice. Note in the
    output which side proposed, since the result is optimal for that side.
 6. **A ranking-from-allocation helper.** Sorting an agent's allocation
-   descending yields an ordinal ranking, so one roster of submissions can feed
-   both mechanisms in testing without collecting preferences twice. Purely a
-   convenience; DA's contract still takes rankings.
+   descending yields the ordinal ranking DA consumes. Agents only ever submit
+   budget allocations, so this is the production path into Mechanism 1, not a
+   testing shim. DA's own signature still takes rankings, because order is all
+   it consults and demanding allocations would overstate its input.
 
 ## Left to the Builder
 
