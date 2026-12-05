@@ -26,7 +26,7 @@ As a note, the budget idea is mimicking the A-CEEI-TP algorithm and its predeces
 2. Randomly place $k$ of the $n$ agents: one into each group
 3. Compute the ranking of each group (cumulative for all agents within the group for each agent yet to be assigned) based on the submitted weighted ranking from each agent
 4. Compute each group's ranking of the other agents using funds in $B$ such that each group's ranking is the sum of all of the agents' own rankings
-5. Use the top ranked scores for each group and agent as edges in the TTC mechanism
+5. Use the top ranked scores (sum of all the preferences for each agent) for each group and agent (sum of the players in each group / number of people in each group) as edges in the TTC mechanism
 6. Run single iteration of TTC
 7. Recompute scores for groups of remaining agents, and recompute scores for agents for each group
 8. Repeat steps 5–7 until there are no unmatched agents.
