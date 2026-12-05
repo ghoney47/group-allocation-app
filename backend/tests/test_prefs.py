@@ -1,6 +1,7 @@
 import pytest
 
 from backend.prefs import (
+    agent_group_utility,
     agent_score,
     group_score,
     ranking_from_allocation,
@@ -77,3 +78,19 @@ def test_missing_agent_reported_as_missing_not_as_a_budget_error():
     bad = {1: {2: 60}, 2: {1: 50, 3: 50}, 3: {1: 100, 2: 0}}
     with pytest.raises(ValueError, match="missing"):
         validate_allocations(bad, budget=100)
+
+
+def test_agent_group_utility_is_the_average_not_the_total():
+    # Agent 1 gave 60 to agent 2 and 40 to agent 3. A group holding both has a
+    # total of 100 but an average of 50, which is less than the 60 that a group
+    # holding only agent 2 is worth.
+    assert agent_group_utility(VALID, 1, [2, 3]) == 50
+    assert agent_group_utility(VALID, 1, [2]) == 60
+
+
+def test_three_lukewarm_members_lose_to_one_beloved_member():
+    # The modelling choice: "how much do I want to join this group" is average
+    # affinity, not accumulated affinity. Summing would rank the trio 45 > 40.
+    alloc = {5: {0: 15, 1: 15, 2: 15, 3: 40, 4: 15}}
+    assert agent_score(alloc, 5, [0, 1, 2]) > agent_score(alloc, 5, [3])
+    assert agent_group_utility(alloc, 5, [0, 1, 2]) < agent_group_utility(alloc, 5, [3])

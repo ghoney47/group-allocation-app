@@ -77,3 +77,20 @@ def ranking_from_allocation(alloc: Allocations, agent: int) -> list[int]:
     deterministic; DA's own contract still takes rankings directly.
     """
     return sorted(alloc[agent], key=lambda other: (-alloc[agent][other], other))
+
+
+def agent_group_utility(alloc: Allocations, agent: int, group: list[int]) -> float:
+    """`agent`'s utility for joining `group`: its *average* affinity for members.
+
+    The averaging is the whole point. Summing over members makes a group's
+    attractiveness grow with its size, so three lukewarm members outrank one
+    beloved one, every agent prefers whichever group is currently largest, and
+    groups fill one at a time instead of in parallel — which concentrated every
+    unused seat into a single group. See `ttc.allocate_groups`.
+
+    `group_score` is deliberately left as a plain sum: for a fixed group it is
+    summed over the same members for every candidate agent, so dividing by the
+    group's size is a constant factor and cannot change which agent it ranks
+    highest. Only this direction carries the size bias.
+    """
+    return agent_score(alloc, agent, group) / len(group)

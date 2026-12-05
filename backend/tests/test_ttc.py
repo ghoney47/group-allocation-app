@@ -194,14 +194,41 @@ def test_random_instances_preserve_round_invariants():
 
 
 def test_a_group_can_be_starved_to_a_singleton():
-    """Documented behaviour, not an accident — see the allocate_groups docstring.
+    """A one-person group is still reachable — documented, not an accident.
 
-    `agent_score` sums over a group's members, so a group's attractiveness grows
-    with its size. Groups therefore fill sequentially rather than in parallel,
-    and whichever group is contended last absorbs only its own seed.
+    Averaging removed the systematic size bias that used to make this the modal
+    outcome, but nothing in the mechanism distributes slack evenly, so ties and
+    genuine preference can still leave one group holding only its seed. Pinned
+    here so the evaluation pass meets it in the test suite rather than in its
+    results. See the `allocate_groups` docstring.
     """
     smallest = [
         min(len(g) for g in allocate_groups(uniform_alloc(7), k=3, seed=s)[0])
         for s in range(30)
     ]
-    assert 1 in smallest, "expected the sum-based scoring to starve a group"
+    assert 1 in smallest, "a singleton should still be reachable when slack >= 2"
+
+
+# Agents 0,1,2 seed one group and agent 3 seeds another. Agent 5 spread 15 each
+# over 0,1,2 (total 45, average 15) and 40 on agent 3 (average 40). Summing
+# would send agent 5 to the trio; averaging sends it to agent 3.
+LUKEWARM_VS_BELOVED = {
+    0: {1: 20, 2: 20, 3: 20, 4: 30, 5: 10},
+    1: {0: 20, 2: 20, 3: 20, 4: 30, 5: 10},
+    2: {0: 20, 1: 20, 3: 20, 4: 30, 5: 10},
+    3: {0: 10, 1: 10, 2: 10, 4: 20, 5: 50},
+    4: {0: 30, 1: 30, 2: 30, 3: 5, 5: 5},
+    5: {0: 15, 1: 15, 2: 15, 3: 40, 4: 15},
+}
+
+
+def test_agent_prefers_the_group_with_higher_average_affinity():
+    # The trio scores 45 by total and 15 by average; the solo group scores 40
+    # and 40. Under averaging agent 5 joins agent 3, so (1, 5) is committed.
+    # Under summing agent 5 would point at the trio, lose to agent 4, and the
+    # round would commit only (0, 4).
+    validate_allocations(LUKEWARM_VS_BELOVED)
+    placements = _run_round(
+        LUKEWARM_VS_BELOVED, [[0, 1, 2], [3]], {4, 5}, k=4, rng=random.Random(0)
+    )
+    assert sorted(placements) == [(0, 4), (1, 5)]

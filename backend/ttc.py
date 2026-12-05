@@ -1,8 +1,9 @@
 """Modified generalized Top Trading Cycles for group allocation.
 
-Both sides of the market point: each unassigned agent points at its
-best-scoring open group, and each open group points at its best-scoring
-unassigned agent. In textbook house-allocation TTC a cycle resolves because
+Both sides of the market point: each unassigned agent points at the open
+group it has the highest *average* affinity for (`agent_group_utility`), and
+each open group points at the unassigned agent its members collectively spent
+the most on (`group_score`). In textbook house-allocation TTC a cycle resolves because
 each agent owns a house to trade away; here an unassigned agent owns nothing,
 so a cycle longer than two has no rotation to execute. The rule this module
 implements is that **the group's preference wins**: every group in a cycle
@@ -17,12 +18,17 @@ from typing import Callable, Iterable, TypeVar
 
 import networkx as nx
 
-from backend.prefs import Allocations, agent_score, group_score, validate_allocations
+from backend.prefs import (
+    Allocations,
+    agent_group_utility,
+    group_score,
+    validate_allocations,
+)
 
 T = TypeVar("T")
 
 
-def _argmax(rng: random.Random, candidates: list[T], key: Callable[[T], int]) -> T:
+def _argmax(rng: random.Random, candidates: list[T], key: Callable[[T], float]) -> T:
     """The highest-scoring candidate, ties broken by `rng`.
 
     Seeded rather than lowest-index on purpose: at small budgets ties dominate,
@@ -46,7 +52,9 @@ def _run_round(
 
     d = nx.DiGraph()
     for a in pending:
-        target = _argmax(rng, open_groups, lambda i: agent_score(alloc, a, groups[i]))
+        target = _argmax(
+            rng, open_groups, lambda i: agent_group_utility(alloc, a, groups[i])
+        )
         d.add_edge(("a", a), ("g", target))
     for i in open_groups:
         target = _argmax(rng, pending, lambda a: group_score(alloc, groups[i], a))
@@ -78,17 +86,22 @@ def allocate_groups(
     seeded agents never move — so a surprising allocation is only reproducible
     if the seed travels with it.
 
-    Known behaviour, measured not assumed: `agent_score` sums a group's members,
-    so a group's attractiveness grows monotonically with its size. Every agent
-    therefore prefers the largest open group, groups fill sequentially rather
-    than in parallel, and whichever group is contended last absorbs only its own
-    seed. Over 200 seeds with lopsided allocations the modal size profile is
-    (1, 3, 3) for n=7 k=3 (66% of runs), (1, 3, 3, 3) for n=10 k=3 (67%), and
-    (1, 4, 4, 4, 4, 4) for n=21 k=4 (57%). A group of one is the common outcome,
-    not a corner case. This follows from the mechanism the spec defines and is
-    not a defect in this function; changing it means changing the mechanism
-    (scoring normalised by group size, or letting only the smallest open groups
-    point), which is an authors' decision and needs a spec amendment.
+    Group sizes are not guaranteed equal, and the leftover seats are not spread
+    evenly. Define slack = ceil(n/k)*k - n, the unused capacity. Measured over
+    300 seeds with lopsided allocations, the modal size profile is (2, 2, 3) for
+    n=7 k=3 (64% of runs), (3, 3, 4, 4, 4, 4) for n=22 k=4 (65%), and exactly
+    equal groups whenever slack is 0. A one-person group is uncommon but still
+    reachable when slack >= 2 (about 0.36 per run at n=7 k=3, 0.07 at n=21 k=4);
+    `test_a_group_can_be_starved_to_a_singleton` pins that it can happen.
+
+    This used to be far worse. Scoring a group by the *sum* of an agent's points
+    over its members made attractiveness grow with size, so every agent preferred
+    whichever group was currently largest, groups filled one at a time rather
+    than in parallel, and the last group contended absorbed all the slack —
+    ending with exactly ((n-1) mod k) + 1 members, a single person whenever
+    n = 1 (mod k). Averaging instead of summing (`agent_group_utility`) removes
+    the size bias and is the more defensible hedonic model besides: an agent's
+    utility for a group is how much it likes the members, not how many there are.
 
     ponytail: O(n^3) worst case — rescoring every unassigned agent against every
     open group costs O(n^2) per round, over O(n) rounds. The spec's target is
