@@ -68,3 +68,12 @@ def test_ranking_from_allocation_descends_by_points():
 
 def test_ranking_breaks_ties_by_agent_id():
     assert ranking_from_allocation(VALID, 2) == [1, 3]
+
+
+def test_missing_agent_reported_as_missing_not_as_a_budget_error():
+    # The realistic shape of a forgotten agent: the total is short *because*
+    # someone is missing. The diagnostic must name the missing agent rather
+    # than sending the caller off to fix arithmetic that is not the defect.
+    bad = {1: {2: 60}, 2: {1: 50, 3: 50}, 3: {1: 100, 2: 0}}
+    with pytest.raises(ValueError, match="missing"):
+        validate_allocations(bad, budget=100)

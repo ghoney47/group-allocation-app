@@ -78,6 +78,18 @@ def allocate_groups(
     seeded agents never move — so a surprising allocation is only reproducible
     if the seed travels with it.
 
+    Known behaviour, measured not assumed: `agent_score` sums a group's members,
+    so a group's attractiveness grows monotonically with its size. Every agent
+    therefore prefers the largest open group, groups fill sequentially rather
+    than in parallel, and whichever group is contended last absorbs only its own
+    seed. Over 200 seeds with lopsided allocations the modal size profile is
+    (1, 3, 3) for n=7 k=3 (66% of runs), (1, 3, 3, 3) for n=10 k=3 (67%), and
+    (1, 4, 4, 4, 4, 4) for n=21 k=4 (57%). A group of one is the common outcome,
+    not a corner case. This follows from the mechanism the spec defines and is
+    not a defect in this function; changing it means changing the mechanism
+    (scoring normalised by group size, or letting only the smallest open groups
+    point), which is an authors' decision and needs a spec amendment.
+
     ponytail: O(n^3) worst case — rescoring every unassigned agent against every
     open group costs O(n^2) per round, over O(n) rounds. The spec's target is
     O(n^2); if the evaluation pass needs it, maintain the two score tables

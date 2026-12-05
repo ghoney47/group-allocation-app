@@ -32,6 +32,14 @@ def deferred_acceptance(
     """
     a_set, b_set = set(pool_a), set(pool_b)
 
+    for name, pool, seen in (("A", pool_a, a_set), ("B", pool_b, b_set)):
+        if len(pool) != len(seen):
+            repeats = sorted({x for x in pool if pool.count(x) > 1})
+            raise ValueError(
+                f"pool {name} lists {repeats} more than once; a duplicate would "
+                "report the same agent as both matched and unmatched"
+            )
+
     overlap = a_set & b_set
     if overlap:
         raise ValueError(

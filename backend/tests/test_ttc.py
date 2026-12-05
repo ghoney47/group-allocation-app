@@ -1,7 +1,9 @@
 import random
+from math import ceil
 
 import pytest
 
+from backend.prefs import validate_allocations
 from backend.ttc import _run_round, allocate_groups
 
 
@@ -132,3 +134,74 @@ def test_k_of_one_makes_every_agent_a_singleton():
 def test_invalid_allocations_rejected_before_any_work():
     with pytest.raises(ValueError):
         allocate_groups({0: {1: 50}, 1: {0: 100}}, k=2, seed=1)
+
+
+def informative_alloc(n: int, rng: random.Random) -> dict[int, dict[int, int]]:
+    """A valid roster with lopsided, non-uniform allocations summing to 100."""
+    alloc = {}
+    for i in range(n):
+        others = [j for j in range(n) if j != i]
+        weights = [rng.random() for _ in others]
+        total = sum(weights)
+        points = [int(100 * w / total) for w in weights]
+        points[0] += 100 - sum(points)
+        alloc[i] = dict(zip(others, points))
+    return alloc
+
+
+def test_random_instances_preserve_round_invariants():
+    """The properties the whole TTC claim rests on, over many random instances.
+
+    Out-degree is exactly 1 on both sides, which makes the pointing graph a
+    functional graph: a cycle always exists (so every round makes progress) and
+    all cycles are node-disjoint (so no group and no agent appears twice in a
+    round). The other tests pin these on hand-built rounds; this one asserts
+    them across whole runs, which is what makes the termination argument in the
+    module docstring more than a comment.
+    """
+    for s in range(60):
+        data = random.Random(s)
+        n = data.randint(2, 16)
+        k = data.randint(1, 5)
+        alloc = informative_alloc(n, data)
+        validate_allocations(alloc)
+
+        g = ceil(n / k)
+        rng = random.Random(s)
+        groups = [[a] for a in rng.sample(sorted(alloc), g)]
+        unassigned = set(alloc) - {a for grp in groups for a in grp}
+
+        rounds = 0
+        while unassigned:
+            placements = _run_round(alloc, groups, unassigned, k, rng)
+            rounds += 1
+            where = f"n={n} k={k} seed={s} round={rounds}"
+            assert placements, f"{where}: a round made no progress"
+            indices = [i for i, _ in placements]
+            agents = [a for _, a in placements]
+            assert len(set(indices)) == len(indices), f"{where}: group placed twice"
+            assert len(set(agents)) == len(agents), f"{where}: agent placed twice"
+            assert set(agents) <= unassigned, f"{where}: touched a seated agent"
+            for i, a in placements:
+                assert len(groups[i]) < k, f"{where}: overfilled group {i}"
+                groups[i].append(a)
+                unassigned.remove(a)
+            assert rounds <= n, f"{where}: more rounds than agents"
+
+        assert len(groups) == g
+        assert sorted(a for grp in groups for a in grp) == sorted(alloc)
+        assert all(1 <= len(grp) <= k for grp in groups)
+
+
+def test_a_group_can_be_starved_to_a_singleton():
+    """Documented behaviour, not an accident — see the allocate_groups docstring.
+
+    `agent_score` sums over a group's members, so a group's attractiveness grows
+    with its size. Groups therefore fill sequentially rather than in parallel,
+    and whichever group is contended last absorbs only its own seed.
+    """
+    smallest = [
+        min(len(g) for g in allocate_groups(uniform_alloc(7), k=3, seed=s)[0])
+        for s in range(30)
+    ]
+    assert 1 in smallest, "expected the sum-based scoring to starve a group"

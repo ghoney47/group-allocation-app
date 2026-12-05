@@ -113,3 +113,15 @@ def test_overlapping_pools_raise():
 def test_missing_ranking_raises():
     with pytest.raises(ValueError):
         deferred_acceptance({0: [2, 3]}, [0, 1], [2, 3])
+
+
+def test_duplicate_in_proposing_pool_raises():
+    # A repeated id used to produce an agent that was both matched and
+    # unmatched, so `2 * len(pairs) + len(unmatched)` double-counted the roster.
+    with pytest.raises(ValueError, match="0"):
+        deferred_acceptance(RANKINGS, [0, 0, 1], [2, 3])
+
+
+def test_duplicate_in_receiving_pool_raises():
+    with pytest.raises(ValueError, match="2"):
+        deferred_acceptance(RANKINGS, [0, 1], [2, 2, 3])

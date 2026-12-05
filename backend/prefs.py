@@ -33,12 +33,6 @@ def validate_allocations(alloc: Allocations, budget: int = 100) -> None:
                     "allocations must be non-negative integers"
                 )
 
-        total = sum(points.values())
-        if total != budget:
-            raise ValueError(
-                f"agent {agent} allocated {total}, but the budget is {budget}"
-            )
-
         expected = agents - {agent}
         if set(points) != expected:
             missing = sorted(expected - set(points))
@@ -51,6 +45,12 @@ def validate_allocations(alloc: Allocations, budget: int = 100) -> None:
             raise ValueError(
                 f"agent {agent} must allocate to every other agent "
                 f"(possibly 0): {', '.join(detail)}"
+            )
+
+        total = sum(points.values())
+        if total != budget:
+            raise ValueError(
+                f"agent {agent} allocated {total}, but the budget is {budget}"
             )
 
 
