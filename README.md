@@ -56,5 +56,3 @@ python3 -m venv .venv
 ```
 
 The 1:1 mechanism uses ordinal rankings and an admin-supplied split of the roster into two pools — Deferred Acceptance needs two sides, each ranking the other. Budgets and Borda scores are used only by the group mechanism.
-
-The evaluation harness (Pareto optimality, stability, runtime, and the budget sweep) is deliberately not built yet.
