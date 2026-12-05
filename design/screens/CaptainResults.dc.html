@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The groups</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+.cr-scroll{display:block !important;overflow-y:scroll !important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#FFE14D #1F1242;padding-right:6px}
+.cr-scroll::-webkit-scrollbar{width:6px}
+.cr-scroll::-webkit-scrollbar-track{background:#1F1242}
+.cr-scroll::-webkit-scrollbar-thumb{background:#FFE14D}
+@keyframes cr-in{0%{opacity:0;transform:translateX(-60px)}70%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:translateX(0)}}
+.cr-card{animation:cr-in .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes cr-stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.cr-stamp{animation:cr-stamp .4s cubic-bezier(.2,.9,.3,1.3) .2s both}
+@media (prefers-reduced-motion: reduce){.cr-card,.cr-stamp{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 14px; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0">
+<path d="M250 20 L390 160 L250 300" fill="none" stroke="#221449" stroke-width="44"></path>
+</svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; position: relative">
+<a href="CaptainDashboard.dc.html" aria-label="Back to who has ranked" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #3A2A70; box-sizing: border-box">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 L5 9 L12 16" fill="none" stroke="#F5F0FF" stroke-width="3"></path></svg>
+</a>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFE14D">Social chair</span>
+</div>
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; position: relative">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Swim × Water Polo · KXR4</span>
+<h1 style="margin: 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 0.95">THE GROUPS<br><span style="color: #FFE14D; text-shadow: 3px 3px 0 #FF3D8B">ARE IN</span></h1>
+</div>
+<span class="cr-stamp" style="flex-shrink: 0; border: 3px solid #7CF07A; color: #7CF07A; padding: 4px 8px; font-family: Bungee, Impact, sans-serif; font-size: 14px; transform: rotate(-4deg)">STABLE</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; position: relative">
+<div style="background: #1F1242; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Bungee, Impact, sans-serif; font-size: 24px; color: #7CF07A">{{statTop}}</span><span style="font-size: 11px; line-height: 1.25; color: #D9D0F5">got a top-3 pick</span></div>
+<div style="background: #1F1242; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Bungee, Impact, sans-serif; font-size: 24px; color: #FFE14D">{{statMutual}}</span><span style="font-size: 11px; line-height: 1.25; color: #D9D0F5">mutual #1s</span></div>
+<div style="background: #1F1242; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Bungee, Impact, sans-serif; font-size: 24px; color: #29C5FF">{{statGroups}}</span><span style="font-size: 11px; line-height: 1.25; color: #D9D0F5">groups made</span></div>
+</div>
+
+<div class="cr-scroll" style="flex: 1 1 0; min-height: 0; height: 0; position: relative">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+<div class="cr-card" style="display: flex; align-items: stretch; margin-bottom: 8px; background: #1F1242; animation-delay: {{g.delay}}">
+<span style="width: 40px; flex-shrink: 0; background: {{g.tagBg}}; color: #140A2E; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 18px">{{g.num}}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px">
+<sc-for list="{{g.members}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border: 2px solid {{m.color}}; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 10px; color: {{m.color}}">{{m.initials}}</span>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.name}}</span>
+<span style="flex-shrink: 0; font-size: 11px; font-weight: 700; color: {{m.pickColor}}">{{m.pick}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px dashed #3A2A70">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #9E90CC">Sitting out · uneven teams</span>
+<span style="font-size: 14px; font-weight: 600; color: #D9D0F5">{{sittingOut}}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; position: relative">
+<button type="button" onClick="{{copyGroups}}" style="height: 44px; border: 2px solid {{copyFg}}; background: transparent; color: {{copyFg}}; font-family: Bungee, Impact, sans-serif; font-size: 14px; cursor: pointer">{{copyLabel}}</button>
+<sc-if value="{{notRevealed}}">
+<button type="button" onClick="{{reveal}}" style="height: 60px; border: 0; background: #FFE14D; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 20px; cursor: pointer">Reveal to everyone</button>
+</sc-if>
+<sc-if value="{{revealed}}">
+<a href="PlayerReveal.dc.html" style="height: 60px; display: flex; align-items: center; justify-content: center; background: #7CF07A; color: #140A2E; box-shadow: 6px 6px 0 #29C5FF; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 20px">Revealed · see it</a>
+</sc-if>
+<p style="margin: 0; font-size: 12px; text-align: center; color: #9E90CC">{{revealNote}}</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+// [swimmer, their rank of partner, polo player, her rank of partner]
+this.pairs = [
+['Alex Chen', 1, 'Maya Ross', 1],
+['Chris Park', 2, 'Priya Shah', 1],
+['Eli Brooks', 1, 'Sam Rivera', 3],
+['Gabe Kim', 3, 'Tess Cole', 2],
+['Henry Moss', 1, 'Ava Kim', 1],
+['Jack Turner', 2, 'Emma Wu', 2],
+['Kai Nguyen', 4, 'Gia Russo', 1],
+['Leo Grant', 2, 'Nina Lopez', 3],
+['Noah Patel', 3, 'Jules Martin', 2],
+['Ben Ortiz', 1, 'Bella Hart', 5],
+['Isaac Lee', 5, 'Cara Diaz', 4],
+['Marco Diaz', 6, 'Dani Fox', 3]
+];
+this.out = ['Danny Reyes', 'Finn Walsh'];
+this.state = { revealed: false, copied: false };
+}
+copyGroups() {
+const lines = this.pairs.map((p, i) => (i + 1) + '. ' + p[0].split(' ')[0] + ' + ' + p[2].split(' ')[0]);
+const text = 'MIXER GROUPS 🎉\n' + lines.join('\n') + '\nmixer.ai/KXR4';
+try {
+if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+} catch (e) {}
+this.setState({ copied: true });
+}
+renderVals() {
+const colors = { a: '#29C5FF', b: '#FF3D8B' };
+const tags = ['#FFE14D', '#29C5FF', '#FF3D8B', '#7CF07A', '#FF6B1A'];
+const ord = (n) => '#' + n;
+const pickColor = (n) => (n === 1 ? '#7CF07A' : n <= 3 ? '#FFE14D' : '#9E90CC');
+const member = (name, rank, color) => {
+const parts = name.split(' ');
+return { name: name, initials: parts[0][0] + parts[1][0], color: color, pick: 'their ' + ord(rank), pickColor: pickColor(rank) };
+};
+const groups = this.pairs.map((p, i) => ({
+num: i + 1,
+tagBg: tags[i % tags.length],
+delay: (i * 0.06).toFixed(2) + 's',
+members: [member(p[0], p[1], colors.a), member(p[2], p[3], colors.b)]
+}));
+let top = 0;
+let people = 0;
+this.pairs.forEach((p) => { people += 2; if (p[1] <= 3) top++; if (p[3] <= 3) top++; });
+const mutual = this.pairs.filter((p) => p[1] === 1 && p[3] === 1).length;
+const revealed = this.state.revealed;
+return {
+groups: groups,
+statTop: top + '/' + people,
+statMutual: mutual,
+statGroups: this.pairs.length,
+sittingOut: this.out.join(', '),
+copyGroups: () => this.copyGroups(),
+copyLabel: this.state.copied ? 'Copied' : 'Copy groups for the chat',
+copyFg: this.state.copied ? '#7CF07A' : '#29C5FF',
+notRevealed: !revealed,
+revealed: revealed,
+reveal: () => this.setState({ revealed: true }),
+revealNote: revealed ? 'Everyone with the link can now see their group.' : 'Only you can see this. Reveal when you\'re ready.'
+};
+}
+}
+</script>
+</body>
+</html>

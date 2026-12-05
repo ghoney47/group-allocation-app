@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your group</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+.rv-scroll{display:block !important;overflow-y:scroll !important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#FFE14D #1F1242;padding-right:6px}
+.rv-scroll::-webkit-scrollbar{width:6px}
+.rv-scroll::-webkit-scrollbar-track{background:#1F1242}
+.rv-scroll::-webkit-scrollbar-thumb{background:#FFE14D}
+@keyframes rv-wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.rv-mystery{animation:rv-wobble 1.4s ease-in-out infinite}
+@keyframes rv-blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rv-blink{animation:rv-blink 1s steps(2) infinite}
+@keyframes rv-flip{0%{transform:perspective(700px) rotateY(90deg) scale(.8)}70%{transform:perspective(700px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(700px) rotateY(0) scale(1)}}
+.rv-flip{animation:rv-flip .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rv-burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.rv-bit{position:absolute;left:50%;top:50%;animation:rv-burst .9s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes rv-up{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+.rv-up{animation:rv-up .4s ease-out both}
+@media (prefers-reduced-motion: reduce){.rv-mystery,.rv-blink,.rv-flip,.rv-bit,.rv-up{animation:none}.rv-bit{display:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 16px; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0">
+<path d="M230 -20 L390 140 L230 300" fill="none" stroke="#221449" stroke-width="54"></path>
+</svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; position: relative">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 18px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 11px; padding: 2px 7px; transform: skewX(-12deg)">.AI</span>
+</div>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7CF07A">Groups are out</span>
+</div>
+
+<sc-if value="{{hidden}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; position: relative">
+<h1 style="margin: 0; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 44px; line-height: 0.95">YOUR GROUP<br><span style="color: #FFE14D; text-shadow: 3px 3px 0 #FF3D8B">IS IN</span></h1>
+<button type="button" onClick="{{reveal}}" aria-label="Reveal your group" class="rv-mystery" style="width: 220px; height: 280px; border: 0; padding: 0; cursor: pointer; background: #FF3D8B; box-shadow: 8px 8px 0 #29C5FF; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 140px; color: #140A2E">?</button>
+<span class="rv-blink" style="font-family: Bungee, Impact, sans-serif; font-size: 20px; color: #FFE14D">TAP TO REVEAL</span>
+</div>
+</sc-if>
+
+<sc-if value="{{shown}}">
+<div style="display: flex; flex-direction: column; gap: 4px; position: relative">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #29C5FF">Group 1 · you're paired with</p>
+</div>
+
+<div style="position: relative">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<sc-for list="{{bits}}" as="b" hint-placeholder-count="12">
+<span class="rv-bit" style="width: {{b.w}}; height: {{b.h}}; background: {{b.c}}; --dx: {{b.dx}}; --dy: {{b.dy}}; --r: {{b.r}}; animation-delay: {{b.d}}"></span>
+</sc-for>
+</div>
+<div class="rv-flip" style="background: #FFE14D; color: #140A2E; box-shadow: 8px 8px 0 #FF3D8B; padding: 18px; display: flex; align-items: center; gap: 16px; position: relative">
+<span style="width: 84px; height: 84px; flex-shrink: 0; box-sizing: border-box; border: 4px solid #FF3D8B; background: #140A2E; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 30px; color: #FF3D8B">MR</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 40px; line-height: 0.95">MAYA</span>
+<span style="font-size: 15px; font-weight: 700">Maya Ross · Water Polo</span>
+</div>
+</div>
+</div>
+
+<div class="rv-up" style="display: flex; align-items: center; gap: 10px; background: #7CF07A; color: #140A2E; padding: 10px 14px; animation-delay: .5s; position: relative">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 22px">♥</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 16px; line-height: 1.1">MUTUAL #1 · YOU PICKED EACH OTHER FIRST</span>
+</div>
+
+<sc-if value="{{noList}}">
+<div class="rv-up" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; animation-delay: .7s; position: relative">
+<div style="background: #1F1242; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: Bungee, Impact, sans-serif; font-size: 30px; color: #FFE14D">#1</span><span style="font-size: 13px; line-height: 1.3; color: #D9D0F5">your pick, with 30 of your coins</span></div>
+<div style="background: #1F1242; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: Bungee, Impact, sans-serif; font-size: 30px; color: #29C5FF">16/24</span><span style="font-size: 13px; line-height: 1.3; color: #D9D0F5">people got a top-3 pick tonight</span></div>
+</div>
+<div style="flex: 1"></div>
+</sc-if>
+
+<sc-if value="{{hasList}}">
+<div class="rv-scroll" style="flex: 1 1 0; min-height: 0; height: 0; position: relative">
+<sc-for list="{{pairs}}" as="g" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 8px 10px; background: {{g.bg}}; color: {{g.fg}}">
+<span style="width: 26px; flex-shrink: 0; font-family: Bungee, Impact, sans-serif; font-size: 14px">{{g.num}}</span>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.a}} <span style="color: {{g.amp}}">+</span> {{g.b}}</span>
+</div>
+</sc-for>
+<div style="padding: 8px 10px; border: 2px dashed #3A2A70; font-size: 13px; color: #9E90CC">Sitting out: Danny, Finn</div>
+</div>
+</sc-if>
+
+<div class="rv-up" style="display: flex; flex-direction: column; gap: 12px; animation-delay: .8s; position: relative">
+<button type="button" onClick="{{share}}" style="height: 60px; border: 0; background: {{shareBg}}; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 20px; cursor: pointer">{{shareLabel}}</button>
+<button type="button" onClick="{{toggleList}}" style="height: 52px; border: 3px solid #29C5FF; background: transparent; color: #29C5FF; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 17px; cursor: pointer">{{listLabel}}</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { revealed: false, list: false, copied: false };
+}
+share() {
+const text = 'I got paired with Maya at the Swim × Water Polo mixer 👀 mixer.ai/KXR4';
+try {
+if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+} catch (e) {}
+this.setState({ copied: true });
+}
+renderVals() {
+const pairs = [['Alex', 'Maya'], ['Chris', 'Priya'], ['Eli', 'Sam'], ['Gabe', 'Tess'], ['Henry', 'Ava'], ['Jack', 'Emma'], ['Kai', 'Gia'], ['Leo', 'Nina'], ['Noah', 'Jules'], ['Ben', 'Bella'], ['Isaac', 'Cara'], ['Marco', 'Dani']]
+.map((p, i) => ({
+num: i + 1,
+a: p[0] === 'Alex' ? 'You' : p[0],
+b: p[1],
+bg: i === 0 ? '#FFE14D' : '#1F1242',
+fg: i === 0 ? '#140A2E' : '#F5F0FF',
+amp: i === 0 ? '#FF3D8B' : '#FFE14D'
+}));
+const colors = ['#FF3D8B', '#29C5FF', '#7CF07A', '#FF6B1A', '#F5F0FF', '#FFE14D'];
+const bits = [];
+for (let i = 0; i < 14; i++) {
+const ang = (i / 14) * Math.PI * 2;
+const dist = 130 + (i % 3) * 40;
+bits.push({
+w: (i % 2 ? 10 : 16) + 'px',
+h: (i % 2 ? 16 : 8) + 'px',
+c: colors[i % colors.length],
+dx: Math.round(Math.cos(ang) * dist) + 'px',
+dy: Math.round(Math.sin(ang) * dist * 0.7) + 'px',
+r: (i * 67) % 360 + 'deg',
+d: (0.15 + (i % 4) * 0.03).toFixed(2) + 's'
+});
+}
+const r = this.state.revealed;
+const l = this.state.list;
+return {
+hidden: !r,
+shown: r,
+reveal: () => this.setState({ revealed: true }),
+bits: bits,
+pairs: pairs,
+hasList: l,
+noList: !l,
+toggleList: () => this.setState({ list: !l }),
+listLabel: l ? 'Back to my group' : 'See all groups',
+share: () => this.share(),
+shareLabel: this.state.copied ? 'Copied' : 'Share my group',
+shareBg: this.state.copied ? '#7CF07A' : '#FFE14D'
+};
+}
+}
+</script>
+</body>
+</html>

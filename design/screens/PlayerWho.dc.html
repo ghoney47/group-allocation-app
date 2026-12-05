@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who are you</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+input::placeholder{color:#8F80BF}
+input:focus{border-color:#29C5FF !important}
+.pw-scroll{display:block !important;overflow-y:scroll !important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#FFE14D #1F1242;padding-right:6px}
+.pw-scroll::-webkit-scrollbar{width:6px}
+.pw-scroll::-webkit-scrollbar-track{background:#1F1242}
+.pw-scroll::-webkit-scrollbar-thumb{background:#FFE14D}
+@keyframes pw-up{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.pw-up{animation:pw-up .3s cubic-bezier(.2,.9,.3,1.2) both}
+@media (prefers-reduced-motion: reduce){.pw-up{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 14px; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0">
+<path d="M260 30 L390 160 L260 290" fill="none" stroke="#221449" stroke-width="44"></path>
+</svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; position: relative">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 18px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 11px; padding: 2px 7px; transform: skewX(-12deg)">.AI</span>
+</div>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 14px; color: #140A2E; background: #FF6B1A; padding: 3px 10px; transform: skewX(-10deg)">KXR4</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Swim × Water Polo · Saturday</span>
+<h1 style="margin: 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 44px; line-height: 0.95">WHO ARE<br><span style="color: #FFE14D; text-shadow: 3px 3px 0 #FF3D8B">YOU?</span></h1>
+<p style="margin: 0; font-size: 14px; color: #D9D0F5">Tap your name.</p>
+</div>
+
+<input id="pw-search" type="text" aria-label="Search your name" placeholder="Search your name" value="{{query}}" onChange="{{onSearch}}" style="height: 44px; flex-shrink: 0; box-sizing: border-box; padding: 0 14px; background: #1F1242; border: 2px solid #3A2A70; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, sans-serif; font-size: 15px; font-weight: 600; outline: none; position: relative">
+
+<div style="display: flex; gap: 8px; position: relative">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+<button type="button" onClick="{{tab.pick}}" style="{{tab.style}}">{{tab.label}}</button>
+</sc-for>
+</div>
+
+<div class="pw-scroll" style="flex: 1 1 0; min-height: 0; height: 0; position: relative">
+<sc-if value="{{emptyList}}">
+<div style="padding: 20px 12px; text-align: center; border: 2px dashed #3A2A70; font-size: 14px; line-height: 1.4; color: #8F80BF">No one by that name. Ask your social chair to add you.</div>
+</sc-if>
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="7">
+<button type="button" onClick="{{p.pick}}" style="{{p.style}}">
+<span style="width: 36px; height: 36px; flex-shrink: 0; box-sizing: border-box; border: 2px solid {{p.color}}; background: {{p.avatarBg}}; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 13px; color: {{p.avatarFg}}">{{p.initials}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15"><span style="font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span><span style="font-size: 11px; color: {{p.subColor}}">{{p.team}}</span></span>
+<span style="flex-shrink: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: {{p.tagColor}}">{{p.tag}}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{noPick}}">
+<p style="margin: 0; flex-shrink: 0; height: 60px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #9E90CC; border: 2px dashed #3A2A70; position: relative">Not on the list or someone took your name?<br>Text your social chair.</p>
+</sc-if>
+<sc-if value="{{hasPick}}">
+<a class="pw-up" href="PlayerRank.dc.html" style="height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FFE14D; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 20px; position: relative">{{ctaLabel}}</a>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const swim = ['Alex Chen', 'Ben Ortiz', 'Chris Park', 'Danny Reyes', 'Eli Brooks', 'Finn Walsh', 'Gabe Kim', 'Henry Moss', 'Isaac Lee', 'Jack Turner', 'Kai Nguyen', 'Leo Grant', 'Marco Diaz', 'Noah Patel'];
+const polo = ['Maya Ross', 'Priya Shah', 'Jules Martin', 'Sam Rivera', 'Tess Cole', 'Nina Lopez', 'Ava Kim', 'Bella Hart', 'Cara Diaz', 'Dani Fox', 'Emma Wu', 'Gia Russo'];
+this.claimed = ['Alex Chen', 'Chris Park', 'Henry Moss', 'Maya Ross', 'Priya Shah', 'Emma Wu'];
+this.people = swim.map((n) => ({ name: n, team: 'a' })).concat(polo.map((n) => ({ name: n, team: 'b' })));
+this.state = { query: '', team: 'all', picked: null };
+}
+renderVals() {
+const colors = { a: '#29C5FF', b: '#FF3D8B' };
+const short = { a: 'Swim & Dive', b: 'Water Polo' };
+const q = this.state.query.trim().toLowerCase();
+const team = this.state.team;
+const picked = this.state.picked;
+
+const shown = this.people.filter((p) => (team === 'all' || p.team === team) && (!q || p.name.toLowerCase().includes(q)));
+const rows = shown.map((p) => {
+const taken = this.claimed.includes(p.name);
+const on = picked === p.name;
+const parts = p.name.split(' ');
+const c = colors[p.team];
+return {
+name: p.name,
+team: short[p.team],
+initials: parts[0][0] + parts[1][0],
+color: taken ? '#3A2A70' : c,
+avatarBg: on ? c : '#2A1A5C',
+avatarFg: on ? '#140A2E' : taken ? '#5A4A90' : c,
+subColor: on ? '#140A2E' : '#9E90CC',
+tag: taken ? 'Taken' : on ? 'You' : '',
+tagColor: on ? '#140A2E' : '#5A4A90',
+pick: () => { if (!taken) this.setState({ picked: on ? null : p.name }); },
+style: 'width: 100%; min-height: 52px; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; padding: 7px 12px 7px 8px; box-sizing: border-box; text-align: left; font-family: inherit; cursor: ' + (taken ? 'not-allowed' : 'pointer') + '; border: 2px solid ' + (on ? '#FFE14D' : 'transparent') + '; background: ' + (on ? '#FFE14D' : '#1F1242') + '; color: ' + (on ? '#140A2E' : taken ? '#5A4A90' : '#F5F0FF') + '; ' + (taken ? 'text-decoration: line-through;' : '')
+};
+});
+
+const tabDefs = [{ key: 'all', label: 'All' }, { key: 'a', label: 'Swim' }, { key: 'b', label: 'Polo' }];
+const tabs = tabDefs.map((t) => {
+const on = t.key === team;
+const accent = t.key === 'a' ? '#29C5FF' : t.key === 'b' ? '#FF3D8B' : '#FFE14D';
+return {
+label: t.label,
+pick: () => this.setState({ team: t.key }),
+style: 'flex: 1; height: 36px; padding: 0; border: 2px solid ' + (on ? accent : '#3A2A70') + '; background: ' + (on ? accent : 'transparent') + '; color: ' + (on ? '#140A2E' : '#D9D0F5') + '; font-family: Chakra Petch, Helvetica, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer'
+};
+});
+
+return {
+query: this.state.query,
+onSearch: (e) => this.setState({ query: e.target.value }),
+tabs: tabs,
+rows: rows,
+emptyList: rows.length === 0,
+hasPick: !!picked,
+noPick: !picked,
+ctaLabel: picked ? "I'm " + picked.split(' ')[0] + ', let\'s go' : ''
+};
+}
+}
+</script>
+</body>
+</html>
