@@ -26,7 +26,9 @@ build it.
 2. **Mechanism 2 — Modified generalized TTC, group allocation.** The algorithm
    from the paper draft, with both sides of the market pointing.
 3. **Borda scoring.** The aggregation that turns individual budget allocations
-   into agent→group and group→agent scores.
+   into agent→group and group→agent scores. The agent→group direction is an
+   **average** over group members, not a sum — see "Why the Agent Side Is
+   Averaged", which amends the original design.
 4. **Reproducibility.** Mechanism 2 seeds groups randomly. Every run must be
    reproducible from an explicit seed, or the later evaluation pass is worthless.
 
@@ -109,7 +111,10 @@ unseeded tie-breaking would silently become the mechanism.
 ### Setup
 
 1. `g = ceil(n / k)` groups, where `k` is the target group size. Groups may be
-   uneven; with `n=22, k=4` you get 6 groups and two of them end at 3.
+   uneven; with `n=22, k=4` you get 6 groups and two of them end at 3 — that is
+   the modal outcome (65% of 300 measured seeds), not a guarantee. Nothing in
+   the mechanism distributes the leftover seats evenly, so other profiles
+   summing to `n` are reachable.
 2. Pick `g` agents uniformly at random from the `n` and seed one into each group.
 
 > **Correction to the paper draft:** step 2 of the pseudocode says "randomly
@@ -124,14 +129,14 @@ While unassigned agents remain:
 
 **Score.** For every unassigned agent `a` and every open group `G`:
 
-- `score_agent(a, G) = Σ_{m ∈ G} alloc[a][m]` — how much of `a`'s budget sits on
-  the people already in `G`.
+- `score_agent(a, G) = (Σ_{m ∈ G} alloc[a][m]) / |G|` — `a`'s **average**
+  affinity for the people already in `G`.
 - `score_group(G, a) = Σ_{m ∈ G} alloc[m][a]` — how much of `G`'s members'
-  budgets sit on `a`.
+  budgets sit on `a`. A plain sum.
 
-Both are plain summations over current members. A group's score for an agent is
-the sum of its members' own allocations to that agent — this is the Borda
-aggregation.
+The two directions are deliberately asymmetric; see "Why the agent side is
+averaged" below. A group's score for an agent is the sum of its members' own
+allocations to that agent — this is the Borda aggregation.
 
 **Point.** Each unassigned agent points to its single highest-scoring open
 group. Each open group points to its single highest-scoring unassigned agent.
@@ -184,6 +189,55 @@ so the builder recognizes them as intended rather than as bugs.
   the same roster under different seeds can produce very different allocations.
   This is what step 2 of the pseudocode specifies; it also means the later
   evaluation pass should average over many seeds rather than report single runs.
+
+### Why the Agent Side Is Averaged
+
+This is a correction to the original design, made after measuring the first
+implementation. It changes the mechanism, so it is recorded as a decision rather
+than a detail.
+
+**The original rule summed both directions.** That made a group's attractiveness
+grow monotonically with its size: three lukewarm members outranked one beloved
+one. Every agent therefore preferred whichever open group was currently largest,
+so the largest group kept winning cycles while the smaller groups sat on the
+*tails* of the pointing graph, never on a cycle, gaining nothing. Groups filled
+**one at a time, in sequence** instead of in parallel.
+
+The outcome had a closed form: `g-1` groups reached `k` and the last group
+contended absorbed all the slack, ending with exactly `((n-1) mod k) + 1`
+members — a **single person** whenever `n ≡ 1 (mod k)`. Measured over 200 seeds
+with lopsided allocations, that was the modal result: `(1, 3, 3)` for `n=7, k=3`
+in 66% of runs, `(1, 3, 3, 3)` for `n=10, k=3` in 67%, `(1, 4, 4, 4, 4, 4)` for
+`n=21, k=4` in 57%. The `n=22, k=4` illustration above did not happen.
+
+**Averaging the agent side fixes it**, and is the better hedonic model anyway:
+an agent's utility for joining a group is how much it likes the members, not how
+many of them there are. After the change, the modal profile for `n=7, k=3` is
+`(2, 2, 3)` and one-person groups drop from 0.69 per run to 0.36.
+
+Three properties of this decision are worth recording:
+
+- **Only the agent direction carries the size bias.** `score_group(G, a)` is
+  summed over the same members for every candidate `a`, so dividing by `|G|` is
+  a constant factor and cannot change which agent `G` ranks highest. Normalising
+  it would be a no-op. It stays a sum.
+- **The mechanism is still TTC.** Averaging changes the utility representation,
+  not the market rules — both sides still point at a single most-preferred
+  counterparty and cycles still execute. The rejected alternative (letting only
+  the emptiest open groups point) eliminates uneven slack entirely and gives
+  deterministic sizes, but excludes groups from pointing on the basis of *size
+  rather than preference*, which forfeits the claim that this is TTC.
+- **Total welfare was never the issue.** Mean points-landed-on-groupmates is
+  near-identical under summing and averaging (35.6% vs 35.0% of budget at
+  `n=7, k=3`). The summing rule was not buying efficiency; it was redistributing
+  it, and the agent left alone bore the whole cost — the worst-off agent's
+  utility rose from 1.9 to 4.6 under averaging.
+
+**Slack is still not distributed evenly.** `slack = ceil(n/k)·k − n`; when it is
+0 the groups come out exactly equal, and when it is 2 or more a one-person group
+remains reachable, just no longer typical. If the evaluation pass finds that
+unacceptable, the emptiest-groups-point constraint is the lever — but that is a
+further mechanism change and needs its own amendment.
 
 ## Mechanism 1: Deferred Acceptance, 1:1
 
