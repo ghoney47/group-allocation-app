@@ -1,7 +1,11 @@
 """Two-pool Deferred Acceptance for 1:1 matching.
 
-Budgets and Borda scores play no part here — this mechanism runs on ordinal
-rankings. The two-pool split is what makes DA legal: DA needs two sides, each
+Agents submit budget allocations as they do everywhere else in this project;
+this mechanism uses only the ordinal ranking those allocations imply, discarding
+the magnitudes (`prefs.ranking_from_allocation` does the conversion). It takes
+rankings rather than allocations because order is all it consults.
+
+The two-pool split is what makes DA legal: DA needs two sides, each
 ranking the other. A single pool where anyone may pair with anyone is the
 *stable roommates* problem, which DA does not solve and where a stable matching
 is not even guaranteed to exist. The admin supplies the split; this module does

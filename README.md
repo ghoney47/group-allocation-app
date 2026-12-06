@@ -55,4 +55,4 @@ python3 -m venv .venv
 .venv/bin/pytest backend/tests
 ```
 
-The 1:1 mechanism uses ordinal rankings and an admin-supplied split of the roster into two pools — Deferred Acceptance needs two sides, each ranking the other. Budgets and Borda scores are used only by the group mechanism.
+Agents always submit the same thing — a budget allocation over everyone else — and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.
