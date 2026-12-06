@@ -78,7 +78,7 @@ export default function Reveal() {
       const theirs = rankOf[them.id]?.[me];
       banner = mine === 1 && theirs === 1
         ? { mutual: true, text: 'MUTUAL #1 · YOU PICKED EACH OTHER FIRST' }
-        : { mutual: false, text: `YOUR #${mine ?? '?'} · THEY HAD YOU AT #${theirs ?? '?'}` };
+        : { mutual: false, text: `YOUR #${mine ?? '?'} PICK` };
       const coins = myBids[them.id] || 0;
       stat1 = { num: `#${mine ?? '?'}`, label: coins ? `your pick, with ${coins} of your coins` : 'your pick' };
     } else {

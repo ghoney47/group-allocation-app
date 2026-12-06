@@ -10,9 +10,9 @@ Who is who:
     device, and only that device can save bids for the name.
 
 What people can see (see `view`): everyone sees the roster, who has claimed a
-name, and who has finished ranking. Only you see your own coins. After the
-reveal, friends see the groups and how their groupmates ranked them; the
-social chair sees everything.
+name, and who has finished ranking. Only you see your own coins and your own
+ranking. Nobody, the social chair included, sees how anyone else ranked them;
+the only exception is a mutual #1 in 1-to-1 mode, which both people learn.
 """
 
 from __future__ import annotations
@@ -112,23 +112,21 @@ def view(m: dict, device: str | None, host_key: str | None) -> dict:
     out = {k: v for k, v in m.items() if k not in ("hostKey", "claims", "bids", "result")}
     out["claims"] = {pid: True for pid in m["claims"]}
     out["ranked"] = sorted(m["bids"])
-    out["bids"] = dict(m["bids"]) if host else ({mine: m["bids"][mine]} if mine in m["bids"] else {})
+    out["bids"] = {mine: m["bids"][mine]} if mine in m["bids"] else {}
     out["me"] = mine
     out["isHost"] = host
 
     r = m.get("result")
     if r and (host or m["status"] == "revealed"):
-        if host:
-            out["result"] = r
-        else:
+        rank_of = {}
+        if mine:
+            mine_ranks = r["rankOf"].get(mine, {})
+            rank_of[mine] = mine_ranks
             group = next((g for g in r["groups"] if mine in g), [])
-            rank_of = {}
-            if mine:
-                rank_of[mine] = r["rankOf"].get(mine, {})
-                for mate in group:
-                    if mate != mine and mine in r["rankOf"].get(mate, {}):
-                        rank_of[mate] = {mine: r["rankOf"][mate][mine]}
-            out["result"] = {**r, "rankOf": rank_of}
+            for mate in group:
+                if mate != mine and mine_ranks.get(mate) == 1 and r["rankOf"].get(mate, {}).get(mine) == 1:
+                    rank_of[mate] = {mine: 1}  # mutual #1 is the only thing shared
+        out["result"] = {**r, "rankOf": rank_of}
     else:
         out["result"] = None
     return out

@@ -6,12 +6,6 @@ import './Results.css';
 
 const TAGS = ['var(--yellow)', 'var(--blue)', 'var(--pink)', 'var(--green)', 'var(--orange)'];
 
-function pickColor(n) {
-  if (n === 1) return 'var(--green)';
-  if (n <= 3) return 'var(--yellow)';
-  return 'var(--muted)';
-}
-
 export default function Results() {
   const { code } = useParams();
   const { loading, mixer: m } = useMixer(code);
@@ -23,30 +17,20 @@ export default function Results() {
   if (!m) return <NotFound code={code} />;
   if (!m.result) return <Navigate to={`/m/${code}/dashboard`} replace />;
 
-  const { groups, unmatched, rankOf, stats, algorithm } = m.result;
+  const { groups, unmatched, stats, algorithm } = m.result;
   const pairs = m.mode === 'pairs';
   const revealed = m.status === 'revealed';
 
   const cards = groups.map((g, i) => ({
     num: i + 1,
     tag: TAGS[i % TAGS.length],
-    members: g.map((id) => {
-      const p = personById(m, id);
-      const others = g.filter((x) => x !== id);
-      const ranks = others.map((x) => (rankOf[id] && rankOf[id][x]) || 99);
-      const best = ranks.length ? Math.min(...ranks) : 99;
-      return {
-        p,
-        rank: best,
-        label: best >= 99 ? '' : pairs ? `their #${best}` : `best: #${best}`,
-      };
-    }),
+    members: g.map((id) => personById(m, id)).filter(Boolean),
   }));
 
   const sittingOut = (unmatched || []).map((id) => personById(m, id)).filter(Boolean);
 
   const copyGroups = () => {
-    const lines = cards.map((c) => `${c.num}. ${c.members.map((x) => x.p.first).join(' + ')}`);
+    const lines = cards.map((c) => `${c.num}. ${c.members.map((p) => p.first).join(' + ')}`);
     copy(`MIXER GROUPS 🎉\n${lines.join('\n')}\n${shareUrl(code)}`);
   };
 
@@ -138,11 +122,10 @@ export default function Results() {
                 <div key={c.num} className="res-card slide-in" style={{ animationDelay: `${Math.min(i, 12) * 0.06}s` }}>
                   <span className="display res-num" style={{ background: c.tag }}>{c.num}</span>
                   <div className="res-members">
-                    {c.members.map(({ p, rank, label }) => (
+                    {c.members.map((p) => (
                       <div key={p.id} className="res-member">
                         <Avatar person={p} size={26} />
                         <span className="res-name">{p.first} {p.last}</span>
-                        <span className="res-pick" style={{ color: pickColor(rank) }}>{label}</span>
                       </div>
                     ))}
                   </div>

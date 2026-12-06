@@ -19,7 +19,6 @@
 .res-members { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
 .res-member { display: flex; align-items: center; gap: 8px; }
 .res-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.res-pick { flex-shrink: 0; font-size: 11px; font-weight: 700; }
 
 .res-out {
   margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
