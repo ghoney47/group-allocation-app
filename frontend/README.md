@@ -18,6 +18,22 @@ npm run build           # production build in dist/
 
 **Friends on their phones:** mixers live on the server, so anyone on the same wifi can open the share link. When you open the site on `localhost`, the Share screen swaps in your computer's wifi address automatically. (Some campus wifi blocks device-to-device traffic; a hotspot works.)
 
+## Deploying
+
+The `Dockerfile` at the repo root builds the website and runs one Python server that serves both the site and the API. Any host that builds Dockerfiles from GitHub works. It needs:
+
+- `PORT` set by the host (the server reads it); `HOST=0.0.0.0` and `MIXER_DATA=/data` are already set in the image.
+- A **persistent volume mounted at `/data`**, or every mixer is lost when the server restarts.
+
+Try production mode locally without Docker:
+
+```bash
+cd frontend && npm run build && cd ..
+.venv/bin/python server/app.py      # serves the site at http://127.0.0.1:8000
+```
+
+The public server limits each IP to 20 new mixers an hour, 30 roster imports a minute, and 120 other changes a minute.
+
 ## Server API
 
 `server/mixers.py` stores each mixer as a JSON file in `server/data/` (git-ignored). `server/matching.py` turns a mixer into Gavin's inputs and runs `backend/da.py` (1-to-1, team A proposes) or `backend/ttc.py` (groups). People who never ranked get random coins. See the top of `server/app.py` for the endpoints.
