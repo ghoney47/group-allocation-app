@@ -28,6 +28,7 @@ export default function Create() {
     b: blankTeam('b'),
   });
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -81,7 +82,10 @@ export default function Create() {
   const submit = async () => {
     if (!ready || busy) return;
     setBusy(true);
-    const m = await createMixer({
+    setErr('');
+    let m;
+    try {
+      m = await createMixer({
       name: name.trim() || 'Mixer',
       mode,
       groupSize: size,
@@ -89,7 +93,12 @@ export default function Create() {
         .map((k) => teams[k])
         .filter((t) => mode === 'pairs' || t.people.length > 0)
         .map((t) => ({ key: t.key, label: t.label, link: t.link, people: t.people.map(asPerson) })),
-    });
+      });
+    } catch (e) {
+      setErr(e.message);
+      setBusy(false);
+      return;
+    }
     nav(`/m/${m.code}/share`);
   };
 
@@ -113,9 +122,12 @@ export default function Create() {
   );
 
   const cta = (
-    <button type="button" className="btn btn-primary" aria-disabled={!ready || busy} onClick={submit}>
-      {busy ? 'Creating…' : 'Create + get link'}
-    </button>
+    <>
+      <button type="button" className="btn btn-primary" aria-disabled={!ready || busy} onClick={submit}>
+        {busy ? 'Creating…' : 'Create + get link'}
+      </button>
+      {err && <p className="note" role="alert" style={{ color: 'var(--orange)' }}>{err}</p>}
+    </>
   );
 
   return (

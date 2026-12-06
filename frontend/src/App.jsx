@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
-import { ensureDemo, resetDemo } from './lib/store.js';
+import { resetDemo } from './lib/store.js';
 import Home from './screens/Home.jsx';
 import Join from './screens/Join.jsx';
 import Create from './screens/Create.jsx';
@@ -15,8 +15,6 @@ import Reveal from './screens/Reveal.jsx';
 if (new URLSearchParams(window.location.search).has('reset-demo')) {
   resetDemo();
   try { sessionStorage.clear(); } catch { /* ignore */ }
-} else {
-  ensureDemo();
 }
 
 function Upper({ children }) {

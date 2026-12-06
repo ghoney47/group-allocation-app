@@ -18,6 +18,7 @@ export default function Dashboard() {
   const [filter, setFilter] = useState('all');
   const [spinning, setSpinning] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const [copied, copy] = useCopy();
 
   if (loading) return <Loading />;
@@ -59,15 +60,21 @@ export default function Dashboard() {
 
   const refresh = async () => {
     setSpinning(true);
-    await getMixer(code);
+    await getMixer(code).catch(() => {});
     setTimeout(() => setSpinning(false), 600);
   };
 
   const make = async () => {
     if (busy) return;
     setBusy(true);
-    await closeAndMatch(code);
-    nav(`/m/${code}/results`);
+    setErr('');
+    try {
+      await closeAndMatch(code);
+      nav(`/m/${code}/results`);
+    } catch (e) {
+      setErr(e.message);
+      setBusy(false);
+    }
   };
 
   const tabs = [
@@ -94,6 +101,7 @@ export default function Dashboard() {
       ) : (
         <button type="button" className="btn btn-primary" onClick={() => nav(`/m/${code}/results`)}>See the groups</button>
       )}
+      {err && <p className="note" role="alert" style={{ color: 'var(--orange)' }}>{err}</p>}
       <p className="note">
         {!open
           ? 'Ranking is closed.'

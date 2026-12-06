@@ -13,7 +13,8 @@ export default function Join() {
   const submit = async (e) => {
     e?.preventDefault();
     if (code.length !== 4) return;
-    const m = await getMixer(code);
+    let m;
+    try { m = await getMixer(code); } catch (e) { setError(e.message); return; }
     if (!m) { setError(`No mixer called ${code}. Check with your social chair.`); return; }
     nav(`/m/${code}`);
   };

@@ -3,15 +3,28 @@
 React + Vite. Mobile-first; switches to the laptop layout at 1024px wide.
 
 ```bash
-# terminal 1: API server (Python 3, no packages needed)
-python3 server/app.py   # http://127.0.0.1:8000
+# once, from the repo root: Python env with Gavin's backend deps (networkx)
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# terminal 1: API server (stores mixers, imports rosters, runs backend/)
+.venv/bin/python server/app.py   # http://127.0.0.1:8000
 
 # terminal 2: website
 cd frontend
 npm install
-npm run dev             # http://localhost:5173 (proxies /api to the server)
+npm run dev             # http://localhost:5173, also on your wifi address (proxies /api to the server)
 npm run build           # production build in dist/
 ```
+
+**Friends on their phones:** mixers live on the server, so anyone on the same wifi can open the share link. When you open the site on `localhost`, the Share screen swaps in your computer's wifi address automatically. (Some campus wifi blocks device-to-device traffic; a hotspot works.)
+
+## Server API
+
+`server/mixers.py` stores each mixer as a JSON file in `server/data/` (git-ignored). `server/matching.py` turns a mixer into Gavin's inputs and runs `backend/da.py` (1-to-1, team A proposes) or `backend/ttc.py` (groups). People who never ranked get random coins. See the top of `server/app.py` for the endpoints.
+
+- The social chair's browser gets a secret host key when it creates the mixer; only it can make groups and reveal.
+- Each browser has a random device id; a claimed name belongs to that device, and only it can lock in coins for that name.
+- Friends only see their own coins. After the reveal they see the groups and how their groupmates ranked them, not everyone's rankings.
 
 ## Roster import
 
@@ -25,9 +38,9 @@ People without a photo get their initials. Duplicate names are dropped. Links to
 ## Try it
 
 - **Friend flow:** open `/m/KXR4` (or Home → Join with a code → `KXR4`), tap Alex Chen, spend 100 coins, lock in.
-- **Social chair:** open `/m/KXR4/dashboard` in a second tab → Make groups now → Reveal to everyone. The friend tab jumps to the reveal by itself.
+- **Social chair:** open `/m/KXR4/dashboard` in a second tab (or on another device) → Make groups now → Reveal to everyone. The friend's page jumps to the reveal by itself within a few seconds.
 - **New mixer:** Home → Host a mixer.
-- **Start the demo over:** visit `/?reset-demo`.
+- **Start the demo over:** visit `/?reset-demo` (resets it for everyone). Anyone can be social chair of KXR4.
 
 ## Routes
 
@@ -48,12 +61,9 @@ People without a photo get their initials. Duplicate names are dropped. Links to
 
 - `src/index.css`: the Arcade Night design system (colors, buttons, panels, the responsive `.split` layout).
 - `src/components/ui.jsx`: shared pieces (Screen shell, Logo, Avatar, Meter, copy-to-clipboard hook).
-- `src/lib/store.js`: **data layer.** Right now it saves to the browser's localStorage, so the app runs with no server, and tabs in the same browser stay in sync. Every function is async, so replacing the bodies with `fetch()` calls to the Python backend won't change any screen.
-- `src/lib/match.js`: **placeholder matching** until `backend/mechs.py` is ready. 1-to-1 runs deferred acceptance on the coin bids; groups mode is random balanced groups. The output shape (`groups`, `unmatched`, `rankOf`, `stats`) is the contract for the backend to return.
-- `src/lib/samples.js`: sample rosters for the KXR4 demo mixer.
+- `src/lib/store.js`: **data layer.** Calls the server API; `useMixer()` polls every 2.5s while the tab is visible so screens update live.
 
 ## Not done yet
 
-- Mixer storage on the server: mixers only exist in one browser for now.
-- Gavin's TTC + budgeted Borda for groups mode.
-- Social chair access control (anyone with the dashboard URL can see it).
+- Deploying it to a public URL (right now it runs on your laptop).
+- A "your mixers" list for the social chair (the host key lives in one browser).

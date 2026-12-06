@@ -1,51 +1,29 @@
-// Data layer for mixer.ai.
+// Data layer for mixer.ai: talks to the Python server (server/app.py).
 //
-// For now everything lives in the browser's localStorage, so the whole app
-// works with no server. Every function is async and returns plain objects,
-// so swapping this file for real fetch() calls to the Python backend later
-// won't change any screen code.
+// Mixers live on the server, so friends can join from their own phones.
+// Each browser has a random device id (sent as X-Device) that owns the name it
+// claims. The social chair's browser keeps the mixer's host key (X-Host-Key),
+// which is needed to make groups and reveal them.
 //
-// Open the social chair view and a friend view in two tabs of the same
-// browser and they stay in sync (the `storage` event fires across tabs).
+// Screens get live updates from useMixer(), which polls every couple of seconds
+// while the tab is visible.
 
 import { useEffect, useState, useCallback } from 'react';
-import { SAMPLE_ROSTERS } from './samples.js';
-import { runMatching } from './match.js';
 
 export const BUDGET = 100;
 export const STEP = 5;
 
-const KEY = (code) => `mixer.m.${code}`;
 const ME = (code) => `mixer.me.${code}`;
 const HOST = (code) => `mixer.host.${code}`;
 const EVT = 'mixer:change';
-
-// ---------- low-level storage ----------
-
-function read(code) {
-  try {
-    const raw = localStorage.getItem(KEY(code));
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function write(m) {
-  try {
-    localStorage.setItem(KEY(m.code), JSON.stringify(m));
-  } catch {
-    /* storage full or blocked; the in-memory copy still renders */
-  }
-  window.dispatchEvent(new CustomEvent(EVT, { detail: m.code }));
-  return m;
-}
+const POLL_MS = 2500;
+const DEMO = 'KXR4';
 
 function deviceId() {
   try {
     let id = localStorage.getItem('mixer.device');
     if (!id) {
-      id = Math.random().toString(36).slice(2, 10);
+      id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
       localStorage.setItem('mixer.device', id);
     }
     return id;
@@ -54,13 +32,40 @@ function deviceId() {
   }
 }
 
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function newCode() {
-  for (;;) {
-    let c = '';
-    for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    if (!read(c)) return c;
+function hostKey(code) {
+  try {
+    return localStorage.getItem(HOST(code)) || (code === DEMO ? 'demo' : '');
+  } catch {
+    return code === DEMO ? 'demo' : '';
   }
+}
+
+const OFFLINE = 'Can\'t reach the mixer.ai server. Is it running?';
+
+async function api(path, { method = 'GET', body, code } = {}) {
+  const headers = { 'X-Device': deviceId() };
+  if (code && hostKey(code)) headers['X-Host-Key'] = hostKey(code);
+  if (body) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(`/api${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error(OFFLINE);
+  }
+  let data = null;
+  try { data = await res.json(); } catch { /* not JSON */ }
+  if (!data || res.status === 502 || res.status === 504) throw Object.assign(new Error(OFFLINE), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong'), { status: res.status });
+  return data;
+}
+
+// Tell every useMixer() on this page about a fresh copy right away.
+function announce(m) {
+  if (m) {
+    if (m.me) { try { localStorage.setItem(ME(m.code), m.me); } catch { /* ignore */ } }
+    window.dispatchEvent(new CustomEvent(EVT, { detail: m }));
+  }
+  return m;
 }
 
 export function splitName(full) {
@@ -70,11 +75,6 @@ export function splitName(full) {
 
 export function initials(p) {
   return ((p.first || '')[0] || '') + ((p.last || '')[0] || '');
-}
-
-function makePerson(team, full, i, photo) {
-  const { first, last } = splitName(full);
-  return { id: `${team}${i}-${first.toLowerCase()}`, team, first, last, photo: photo || null };
 }
 
 // ---------- derived helpers (pure) ----------
@@ -96,8 +96,7 @@ export function spent(bids) {
 }
 
 export function statusOf(m, id) {
-  const b = m.bids[id];
-  if (b && spent(b) === BUDGET) return 'ranked';
+  if (m.ranked.includes(id)) return 'ranked';
   if (m.claims[id]) return 'ranking';
   return 'waiting';
 }
@@ -114,89 +113,56 @@ export function myGroup(m, id) {
   return idx === -1 ? null : { index: idx, members: m.result.groups[idx] };
 }
 
+// On localhost, share links use this computer's wifi address so phones can open them.
+let lanIp = null;
+fetch('/api/info').then((r) => r.json()).then((d) => { lanIp = d.lan; }).catch(() => {});
+
 export function shareUrl(code) {
-  return `${window.location.origin}/m/${code}`;
+  const { protocol, hostname, port, origin } = window.location;
+  const local = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+  const base = local && lanIp ? `${protocol}//${lanIp}${port ? ':' + port : ''}` : origin;
+  return `${base}/m/${code}`;
 }
 
-// ---------- API (async, swap for fetch later) ----------
+// ---------- API ----------
 
-// Real network call: the Python server scrapes the athletics roster page.
+// The server scrapes the athletics roster page.
 export async function importRoster(link) {
-  let res;
-  try {
-    res = await fetch(`/api/roster?url=${encodeURIComponent(link.trim())}`);
-  } catch {
-    throw new Error('Can\'t reach the mixer.ai server. Is it running?');
-  }
-  let body = null;
-  try { body = await res.json(); } catch { /* not JSON */ }
-  if (!res.ok || !body) {
-    if (res.status === 502 || res.status === 504 || !body) throw new Error('Can\'t reach the mixer.ai server. Is it running?');
-    throw new Error(body.error || 'Import failed');
-  }
-  return body; // { label, people: [{ name, photo }], source }
+  return api(`/roster?url=${encodeURIComponent(link.trim())}`); // { label, people: [{ name, photo }], source }
 }
 
 export async function createMixer({ name, mode, groupSize, teams }) {
-  const code = newCode();
-  const m = {
-    code,
-    name: name || 'Mixer',
-    mode,
-    groupSize: groupSize || 4,
-    teams: teams.map((t) => ({
-      key: t.key,
-      label: t.label,
-      link: t.link || '',
-      people: t.people.map((x, i) => (typeof x === 'string' ? makePerson(t.key, x, i) : makePerson(t.key, x.name, i, x.photo))),
-    })),
-    claims: {},
-    bids: {},
-    status: 'open',
-    result: null,
-    createdAt: Date.now(),
-  };
-  try { localStorage.setItem(HOST(code), '1'); } catch { /* ignore */ }
-  return write(m);
+  const { mixer, hostKey: key } = await api('/mixers', { method: 'POST', body: { name, mode, groupSize, teams } });
+  try { localStorage.setItem(HOST(mixer.code), key); } catch { /* ignore */ }
+  return announce(mixer);
 }
 
+// Returns null if there's no such mixer; throws if the server is unreachable.
 export async function getMixer(code) {
-  return read(code.toUpperCase());
+  const c = code.toUpperCase();
+  try {
+    return announce(await api(`/mixers/${c}`, { code: c }));
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
 }
 
 export async function claim(code, personId) {
-  const m = read(code);
-  if (!m) throw new Error('No mixer with that code');
-  const dev = deviceId();
-  const owner = m.claims[personId];
-  if (owner && owner !== dev) throw new Error('Someone already claimed that name');
-  // one name per device
-  for (const [pid, d] of Object.entries(m.claims)) if (d === dev && pid !== personId) delete m.claims[pid];
-  m.claims[personId] = dev;
   try { localStorage.setItem(ME(code), personId); } catch { /* ignore */ }
-  return write(m);
+  return announce(await api(`/mixers/${code}/claim`, { method: 'POST', body: { personId }, code }));
 }
 
 export async function saveBids(code, personId, bids) {
-  const m = read(code);
-  if (!m) throw new Error('No mixer with that code');
-  if (m.status !== 'open') throw new Error('Ranking is closed');
-  if (spent(bids) !== BUDGET) throw new Error(`Spend exactly ${BUDGET} coins`);
-  m.bids[personId] = bids;
-  return write(m);
+  return announce(await api(`/mixers/${code}/bids`, { method: 'POST', body: { personId, bids }, code }));
 }
 
 export async function closeAndMatch(code) {
-  const m = read(code);
-  m.result = runMatching(m);
-  m.status = 'closed';
-  return write(m);
+  return announce(await api(`/mixers/${code}/match`, { method: 'POST', code }));
 }
 
 export async function reveal(code) {
-  const m = read(code);
-  m.status = 'revealed';
-  return write(m);
+  return announce(await api(`/mixers/${code}/reveal`, { method: 'POST', code }));
 }
 
 export function myId(code) {
@@ -204,26 +170,33 @@ export function myId(code) {
 }
 
 export function isHost(code) {
-  try { return localStorage.getItem(HOST(code)) === '1'; } catch { return false; }
+  return !!hostKey(code);
 }
 
 // ---------- React hook ----------
 
-// Loads a mixer and re-renders whenever it changes (this tab or another tab).
+// Loads a mixer and keeps it fresh: polls while the tab is visible and picks up
+// this page's own changes immediately.
 export function useMixer(code) {
-  const [state, setState] = useState({ loading: true, mixer: null });
+  const [state, setState] = useState({ loading: true, mixer: null, offline: false });
   const load = useCallback(() => {
-    getMixer(code).then((mixer) => setState({ loading: false, mixer }));
+    getMixer(code)
+      .then((mixer) => setState({ loading: false, mixer, offline: false }))
+      .catch(() => setState((s) => ({ ...s, loading: !s.mixer, offline: true }))); // keep retrying
   }, [code]);
   useEffect(() => {
     load();
-    const onLocal = (e) => { if (e.detail === code) load(); };
-    const onOther = (e) => { if (e.key === KEY(code)) load(); };
-    window.addEventListener(EVT, onLocal);
-    window.addEventListener('storage', onOther);
+    const onChange = (e) => {
+      if (e.detail?.code === code) setState({ loading: false, mixer: e.detail, offline: false });
+    };
+    const tick = setInterval(() => { if (document.visibilityState === 'visible') load(); }, POLL_MS);
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    window.addEventListener(EVT, onChange);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
-      window.removeEventListener(EVT, onLocal);
-      window.removeEventListener('storage', onOther);
+      clearInterval(tick);
+      window.removeEventListener(EVT, onChange);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [code, load]);
   return state;
@@ -231,44 +204,8 @@ export function useMixer(code) {
 
 // ---------- demo mixer ----------
 
-// KXR4 always exists so "Join with a code" has something to join.
-// 16 of the 26 people have already ranked; Alex Chen is left unclaimed for you.
-export function ensureDemo() {
-  if (read('KXR4')) return;
-  const teams = ['a', 'b'].map((key) => ({
-    key,
-    label: SAMPLE_ROSTERS[key].label,
-    link: SAMPLE_ROSTERS[key].link,
-    people: SAMPLE_ROSTERS[key].names.map((n, i) => makePerson(key, n, i)),
-  }));
-  const m = {
-    code: 'KXR4', name: 'Swim × Water Polo, Saturday', mode: 'pairs', groupSize: 4,
-    teams, claims: {}, bids: {}, status: 'open', result: null, createdAt: Date.now(),
-  };
-  const all = everyone(m);
-  const ranked = ['Chris', 'Eli', 'Gabe', 'Henry', 'Jack', 'Kai', 'Leo', 'Noah', 'Maya', 'Priya', 'Sam', 'Tess', 'Ava', 'Emma', 'Gia', 'Bella'];
-  const ranking = ['Ben', 'Isaac', 'Jules', 'Cara'];
-  let seed = 7;
-  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (const p of all) {
-    if (ranking.includes(p.first)) m.claims[p.id] = 'demo';
-    if (!ranked.includes(p.first)) continue;
-    m.claims[p.id] = 'demo';
-    let others = all.filter((q) => q.team !== p.team).sort(() => rand() - 0.5).slice(0, 5);
-    // Maya's #1 is Alex, so the demo player gets a good reveal.
-    if (p.first === 'Maya') others = [all.find((q) => q.first === 'Alex'), ...others.filter((q) => q.first !== 'Alex')].slice(0, 5);
-    const split = [35, 25, 20, 10, 10];
-    m.bids[p.id] = Object.fromEntries(others.map((q, i) => [q.id, split[i]]));
-  }
-  write(m);
-  // claim/host flags for the demo: you are the social chair of KXR4 too
-  try { localStorage.setItem(HOST('KXR4'), '1'); } catch { /* ignore */ }
-}
-
-export function resetDemo() {
-  try {
-    localStorage.removeItem(KEY('KXR4'));
-    localStorage.removeItem(ME('KXR4'));
-  } catch { /* ignore */ }
-  ensureDemo();
+// The server always has the KXR4 demo. This starts it over for everyone.
+export async function resetDemo() {
+  try { localStorage.removeItem(ME(DEMO)); } catch { /* ignore */ }
+  await api('/demo/reset', { method: 'POST' }).catch(() => {});
 }

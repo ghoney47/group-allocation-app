@@ -17,6 +17,7 @@ export default function Results() {
   const { loading, mixer: m } = useMixer(code);
   const [copied, copy] = useCopy();
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
   if (loading) return <Loading />;
   if (!m) return <NotFound code={code} />;
@@ -52,7 +53,8 @@ export default function Results() {
   const doReveal = async () => {
     if (busy) return;
     setBusy(true);
-    await reveal(code);
+    setErr('');
+    try { await reveal(code); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
 
@@ -90,6 +92,7 @@ export default function Results() {
       ) : (
         <button type="button" className="btn btn-primary" onClick={doReveal} aria-disabled={busy}>Reveal to everyone</button>
       )}
+      {err && <p className="note" role="alert" style={{ color: 'var(--orange)' }}>{err}</p>}
       <p className="note">
         {revealed ? 'Everyone with the link can now see their group.' : "Only you can see this. Reveal when you're ready."}
       </p>
