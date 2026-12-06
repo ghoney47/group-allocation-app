@@ -82,7 +82,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _client_ip(self) -> str:
         # Hosts like Render/Railway put the real client first in X-Forwarded-For.
@@ -108,7 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "public, max-age=31536000, immutable" if hashed else "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _json_body(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -198,6 +200,9 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path.startswith("/api/"):
             return self._send(404, {"error": "Not found"})
         self._static(parsed.path)
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self.do_GET()  # same headers, no body (see _send/_static)
 
     def log_exception(self) -> None:
         import traceback
