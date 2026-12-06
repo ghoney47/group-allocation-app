@@ -7,6 +7,6 @@ services:
     name: mixer-ai
     runtime: docker
     plan: free
-    branch: frontend-designs
+    branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
