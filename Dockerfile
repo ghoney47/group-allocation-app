@@ -9,7 +9,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# 2) Python server + Gavin's backend
+# 2) Python server + backend
 FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt ./

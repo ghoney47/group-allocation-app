@@ -120,7 +120,7 @@ def _parse_jsonld(page: str, base: str) -> list[dict]:
 
 
 def _parse_sidearm_html(page: str, base: str) -> list[dict]:
-    """Older SIDEARM templates: the headshot link is labelled "<Name> - View Profile"."""
+    """Older SIDEARM templates: the headshot link is labeled "<Name> - View Profile"."""
     people = []
     for block in re.findall(r'sidearm-roster-player-image(.*?)</a>', page, re.S):
         m = re.search(r'aria-label="([^"]+?) - View Profile"', block)

@@ -31,8 +31,8 @@ T = TypeVar("T")
 def _argmax(rng: random.Random, candidates: list[T], key: Callable[[T], float]) -> T:
     """The highest-scoring candidate, ties broken by `rng`.
 
-    Seeded rather than lowest-index on purpose: at small budgets ties dominate,
-    and lowest-index would quietly bias every result toward low agent ids.
+    Seeded rather than lowest-index because ties dominate at small budgets,
+    and lowest-index would bias every result toward low agent ids.
     """
     best = max(key(c) for c in candidates)
     return rng.choice([c for c in candidates if key(c) == best])
@@ -82,8 +82,8 @@ def allocate_groups(
     """Allocate every agent into one of `ceil(n/k)` groups of at most `k`.
 
     Returns the groups and the seed that produced them. The seed is part of the
-    result because the random initial seeding permanently anchors each group —
-    seeded agents never move — so a surprising allocation is only reproducible
+    result because the random initial seeding permanently anchors each group
+    (seeded agents never move), so an unexpected allocation is only reproducible
     if the seed travels with it.
 
     Group sizes are not guaranteed equal, and the leftover seats are not spread
@@ -97,13 +97,13 @@ def allocate_groups(
     This used to be far worse. Scoring a group by the *sum* of an agent's points
     over its members made attractiveness grow with size, so every agent preferred
     whichever group was currently largest, groups filled one at a time rather
-    than in parallel, and the last group contended absorbed all the slack —
+    than in parallel, and the last group contended absorbed all the slack,
     ending with exactly ((n-1) mod k) + 1 members, a single person whenever
     n = 1 (mod k). Averaging instead of summing (`agent_group_utility`) removes
     the size bias and is the more defensible hedonic model besides: an agent's
     utility for a group is how much it likes the members, not how many there are.
 
-    ponytail: O(n^3) worst case — rescoring every unassigned agent against every
+    Runtime: O(n^3) worst case. Rescoring every unassigned agent against every
     open group costs O(n^2) per round, over O(n) rounds. The spec's target is
     O(n^2); if the evaluation pass needs it, maintain the two score tables
     incrementally as groups gain members (O(n) per placement) instead of

@@ -1,4 +1,4 @@
-"""Bridge between a mixer and Gavin's mechanisms in backend/.
+"""Bridge between a mixer and the mechanisms in backend/.
 
     1-to-1 mode -> backend.da.deferred_acceptance (team A proposes)
     groups mode -> backend.ttc.allocate_groups (TTC + budgeted Borda)

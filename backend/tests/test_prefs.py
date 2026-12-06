@@ -27,14 +27,14 @@ def test_wrong_sum_raises():
 
 
 def test_self_allocation_raises():
-    # sums to 100, but agent 3 spends on itself — Review Focus 1
+    # sums to 100, but agent 3 spends on itself (review focus 1)
     bad = {1: {2: 60, 3: 40}, 2: {1: 50, 3: 50}, 3: {1: 80, 2: 0, 3: 20}}
     with pytest.raises(ValueError, match="itself"):
         validate_allocations(bad, budget=100)
 
 
 def test_missing_agent_raises():
-    # agent 3 never scored by agent 1 — Review Focus 2
+    # agent 3 never scored by agent 1 (review focus 2)
     bad = {1: {2: 100}, 2: {1: 50, 3: 50}, 3: {1: 100, 2: 0}}
     with pytest.raises(ValueError, match="3"):
         validate_allocations(bad, budget=100)
@@ -89,7 +89,7 @@ def test_agent_group_utility_is_the_average_not_the_total():
 
 
 def test_three_lukewarm_members_lose_to_one_beloved_member():
-    # The modelling choice: "how much do I want to join this group" is average
+    # The modeling choice: "how much do I want to join this group" is average
     # affinity, not accumulated affinity. Summing would rank the trio 45 > 40.
     alloc = {5: {0: 15, 1: 15, 2: 15, 3: 40, 4: 15}}
     assert agent_score(alloc, 5, [0, 1, 2]) > agent_score(alloc, 5, [3])

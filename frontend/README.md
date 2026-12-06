@@ -3,7 +3,7 @@
 React + Vite. Mobile-first; switches to the laptop layout at 1024px wide.
 
 ```bash
-# once, from the repo root: Python env with Gavin's backend deps (networkx)
+# once, from the repo root: Python env with the backend's dependencies (networkx)
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 # terminal 1: API server (stores mixers, imports rosters, runs backend/)
@@ -40,7 +40,7 @@ The public server limits each IP to 20 new mixers an hour, 30 roster imports a m
 
 ## Server API
 
-`server/mixers.py` stores each mixer as a JSON file in `server/data/` (git-ignored). `server/matching.py` turns a mixer into Gavin's inputs and runs `backend/da.py` (1-to-1, team A proposes) or `backend/ttc.py` (groups). People who never ranked get random coins. See the top of `server/app.py` for the endpoints.
+`server/mixers.py` stores each mixer as a JSON file in `server/data/` (git-ignored). `server/matching.py` turns a mixer into the backend's inputs and runs `backend/da.py` (1-to-1, team A proposes) or `backend/ttc.py` (groups). People who never ranked get random coins. See the top of `server/app.py` for the endpoints.
 
 - The social chair's browser gets a secret host key when it creates the mixer; only it can make groups and reveal.
 - Each browser has a random device id; a claimed name belongs to that device, and only it can lock in coins for that name.
