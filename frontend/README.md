@@ -25,7 +25,9 @@ The `Dockerfile` at the repo root builds the website and runs one Python server 
 - `PORT` set by the host (the server reads it); `HOST=0.0.0.0` and `MIXER_DATA=/data` are already set in the image.
 - A **persistent volume mounted at `/data`**, or every mixer is lost when the server restarts.
 
-**Render (what we use, free plan):** `render.yaml` describes the service. On the free plan the server sleeps after ~15 idle minutes (the first visit after that takes about a minute) and saved mixers are wiped whenever it restarts, so open the site a few minutes before an event and run the whole mixer in one sitting.
+**Live at https://mixer-ai.onrender.com** (Render free plan, deploys the `frontend-designs` branch; click Manual Deploy in Render after pushing).
+
+**Render notes:** `render.yaml` describes the service. On the free plan the server sleeps after ~15 idle minutes (the first visit after that takes about a minute) and saved mixers are wiped whenever it restarts, so open the site a few minutes before an event and run the whole mixer in one sitting.
 
 Try production mode locally without Docker:
 
