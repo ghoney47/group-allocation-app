@@ -31,9 +31,9 @@ As a note, the budget idea is mimicking the A-CEEI-TP algorithm and its predeces
 7. Recompute scores for groups of remaining agents, and recompute scores for agents for each group
 8. Repeat steps 3–7 until there are no unmatched agents.
 
-The two directions normalise differently, on purpose. Step 4 is a plain sum because for a fixed group it is summed over the same members for every candidate agent, so dividing by group size is a constant factor and cannot change which agent the group ranks highest. Step 3 must be an average: summing an agent's points over a group's members makes a group's attractiveness grow with its size, so three lukewarm members outrank one beloved one, every agent prefers whichever group is currently largest, and groups fill one at a time instead of in parallel. Under the summing rule the last group contended absorbed all the leftover capacity, ending with exactly $((n-1) \bmod k) + 1$ members — a single person whenever $n \equiv 1 \pmod k$, which was the most common outcome.
+The two directions normalise differently, on purpose. Step 4 is a plain sum because for a fixed group it is summed over the same members for every candidate agent, so dividing by group size is a constant factor and cannot change which agent the group ranks highest. Step 3 must be an average: summing an agent's points over a group's members makes a group's attractiveness grow with its size, so we had to average to make a group's size not the determining factor in allocation.
 
-Because both sides point, cycles can be longer than two, and an unassigned agent owns nothing to trade away — so there is no rotation to execute as there would be in house-allocation TTC. Our rule is that **the group's preference wins**: every group in a cycle receives the agent it points to, which means an agent may be placed in a group it did not point at. A two-cycle is a mutual top choice, where the rule reduces to the obvious answer.
+Because both sides point, cycles can be longer than two, and we go with the group's preference over the individual preference.
 
 At a high level we have each player compute a weighted Borda Score within their allotted budget (they could value someone very highly) and submit that. Using that score we calculate each group's optimal choice for who to include.
 
@@ -56,5 +56,3 @@ python3 -m venv .venv
 ```
 
 The 1:1 mechanism uses ordinal rankings and an admin-supplied split of the roster into two pools — Deferred Acceptance needs two sides, each ranking the other. Budgets and Borda scores are used only by the group mechanism.
-
-The evaluation harness (Pareto optimality, stability, runtime, and the budget sweep) is deliberately not built yet.
