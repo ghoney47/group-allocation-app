@@ -29,6 +29,9 @@ answer a question nobody asked.
    more here than it does for them, because this project's TTC seeds agents at
    round zero and they never move.
 4. **Instance generation**, since no real dataset is loaded.
+5. **Budget as a swept variable.** `B` is not a fixed constant here — varying it
+   and watching what happens to allocations is one of the questions the harness
+   exists to answer.
 
 ## Non-Goals
 
@@ -105,21 +108,41 @@ and the paper should too.
 ## The Metrics
 
 All three take an allocation and the allocations that produced it, and work on
-any `groups` list regardless of origin. Let `G(i)` be `i`'s group and
-`u_i = Σ_{j ∈ G(i), j≠i} alloc[i][j]` — the **sum** of `i`'s points that landed
-on actual groupmates.
-
-The sum, not the average, by the authors' decision. The averaging in TTC's
-pointing rule is a mechanism-design choice, not a claim about preferences;
-scoring welfare by average would make a happy group of one rate as well as a
-happy group of four, which flatters this mechanism precisely where it is
-weakest.
+any `groups` list regardless of origin. Let `G(i)` be `i`'s group.
 
 ### 1. Welfare
 
-`Σ_i u_i`, also reported as a fraction of `budget × n` — "what share of all
-budget landed on people you actually got." Note the maximum is not generally
-attainable; the fraction is for comparing mechanisms, not for grading one.
+**Averaged by group size**, by the authors' decision:
+
+```
+u_i = ( Σ_{j ∈ G(i), j≠i} alloc[i][j] ) / |G(i)|
+```
+
+Total welfare is `Σ_i u_i`, also reported per agent (`/ n`) so instances of
+different sizes are comparable. A singleton scores 0 — it captured none of its
+budget — which the `|G(i)|` denominator produces naturally without a special
+case.
+
+**A tilt the authors should know about.** Dividing by group size reduces, but
+does not remove, the advantage larger groups have. An agent's realised points
+are bounded by `B` regardless of group size, but the *expected* share captured
+grows with the number of groupmates. Under random assignment:
+
+| normalisation | expected `u_i` | effect of group size |
+|---|---|---|
+| raw sum | `B·(g−1)/(n−1)` | strongly favours large groups |
+| `/ |G|` — chosen | `B·(g−1) / ((n−1)·g)` | **weakly favours large groups** |
+| `/ (|G|−1)` | `B / (n−1)` | size-neutral |
+
+where `g = |G(i)|`. The chosen factor `(g−1)/g` runs 0.50, 0.67, 0.75, 0.80 for
+groups of 2, 3, 4, 5 — so a group of 4 still scores about 12% above a group of 3
+on size alone.
+
+Dividing by `|G|−1` — the per-groupmate average — is the only size-neutral
+option, at the cost of being undefined for a singleton (`0/0`, which would have
+to be defined as 0 by hand). It is a one-character change if the authors want
+it. **The design proceeds with `/ |G|` as instructed**, and the size-profile
+reporting below is what keeps the residual tilt visible.
 
 ### 2. Blocking pairs
 
@@ -187,26 +210,24 @@ Shuffle with the seeded RNG and deal into `ceil(n/k)` groups, filling each to
 
 ## The Size Confound
 
-**The single most important methodological point in this document.**
-
-Welfare under the sum definition grows with group size — a group of 4 has 12
-ordered pairs contributing points, a group of 2 has 2. The four mechanisms do
-not produce the same size profiles:
+Welfare still carries a size tilt after averaging — weaker than the raw sum, but
+present (see the table above), and the four mechanisms do not produce the same
+size profiles:
 
 - TTC spreads leftover capacity unevenly and can strand a singleton.
 - SD-team fills groups to exactly `k` and leaves the remainder in the last group.
 - Random does the same.
 - SD-join's profile is emergent.
 
-So on instances where `k` does not divide `n`, a welfare difference between
-mechanisms may be measuring **size profile rather than match quality**.
+So on instances where `k` does not divide `n`, part of any welfare gap is
+measuring **size profile rather than match quality**.
 
 Required of the harness:
 
 1. Report the size profile alongside every result, always.
 2. Make the headline comparison on instances where `k` divides `n` exactly
    (slack = 0), where all four mechanisms are forced to identical sizes and the
-   confound disappears.
+   tilt cancels completely.
 3. Treat uneven-`n` runs as a separate, clearly-labelled question.
 
 ## Instance Generation
@@ -221,18 +242,43 @@ because they answer different questions:
   is where mechanisms actually separate: a good one should recover the latent
   cliques and a bad one should not.
 
-The clustered generator carries a free extra metric the authors did not ask for
-but get anyway: **recovery rate** — what fraction of each latent clique ends up
-in the same group. It is the most interpretable number this harness can produce,
-and it costs nothing, so it is included as a reported field.
+Both generators must produce allocations that pass `validate_allocations`, at
+whatever budget they are given.
 
-Both generators must produce allocations that pass `validate_allocations`.
+No recovery-rate metric. The clustered generator exists because it makes
+instances that *discriminate* between mechanisms, not because the latent cliques
+are themselves reported on. The three metrics above are the whole scorecard.
 
 ## Output
 
-`compare(...)` returns plain data — per mechanism, per seed: the three metrics,
-the size profile, and the recovery rate when the instance is clustered — plus a
-printed table of means across seeds. No CSV, no plotting, no files written.
+`compare(...)` returns plain data — per mechanism, per seed: the three metrics
+and the size profile — plus a printed table of means across seeds. No CSV, no
+plotting, no files written.
+
+## What Varying the Budget Actually Tests
+
+Recorded here because it determines whether the sweep measures anything.
+
+**A uniform budget is scale-invariant.** If every agent receives the same `B`,
+it is a constant factor on every score in both mechanisms, and the argmax
+comparisons that drive every allocation decision are unchanged. `B = 100` and
+`B = 1000` produce *identical* allocations, agent for agent.
+
+The only channel through which `B` affects an outcome is **integer
+granularity**. At `B = 5` spread over 19 other agents, an agent physically
+cannot express fine distinctions: most allocations go to zero, preferences
+become coarse, and ties multiply until seeded tie-breaking is doing most of the
+allocating.
+
+So the sweep should range over values where granularity actually bites — say
+`B ∈ {3, 5, 10, 20, 50, 100}` for a roster of 15–25 — and the honest framing of
+the result is *"how coarse can preferences get before match quality degrades,"*
+not *"what is the best budget."* Testing `B ∈ {100, 500, 1000}` would produce
+four identical columns.
+
+A useful companion number, cheap to compute and worth reporting: the **fraction
+of an agent's allocation that is zero** at each budget, which is the direct
+measure of how much expressiveness the budget is costing.
 
 ## Calls the Designer Made
 
@@ -246,18 +292,15 @@ Settled here rather than left open, flagged so the authors can check them:
    two inside one call would blend instance variance into seed variance and make
    the seed-sensitivity number meaningless.
 2. **Latent cliques are of size `k`.** The clustered generator builds cliques
-   the same size as the target group, so a perfect allocation exists and
-   recovery rate has a reachable ceiling of 1.0. A clique size unrelated to `k`
-   would make the metric uninterpretable.
-3. **Recovery rate** = for each latent clique, the size of its largest
-   intersection with any single group, divided by the clique size; averaged over
-   cliques. 1.0 means every clique landed intact in one group.
-4. **Noise** in the clustered generator is the fraction of budget an agent
+   the same size as the target group, so a perfect allocation exists and the
+   mechanisms are being asked a question that has a right answer.
+3. **Noise** in the clustered generator is the fraction of budget an agent
    spends outside its own clique, spread over non-clique agents. Default 0.2.
-   It is the dial that makes the problem hard; at 0.0 every mechanism should
-   score near-perfect recovery, which is itself a useful sanity check.
-5. **`budget` is an explicit parameter defaulting to 100**, threaded through
-   generation, validation, and the welfare normalisation. Never inferred.
+   It is the dial that makes the problem hard; at 0.0 the latent cliques are
+   trivially findable, which is a useful floor for sanity-checking a mechanism.
+4. **`budget` is an explicit parameter, swept rather than fixed**, threaded
+   through generation, validation, and welfare. Never inferred from the data.
+   See "What varying the budget actually tests" below.
 6. **Default seed count is 50** where a caller does not supply one. Enough for
    the seed-sensitivity spread to be visible without making a sweep slow.
 
