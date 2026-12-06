@@ -1,0 +1,49 @@
+.res-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.res-title-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.res-stamp {
+  flex-shrink: 0; border: 3px solid var(--green); color: var(--green);
+  padding: 4px 8px; font-family: var(--display); font-size: 14px;
+}
+
+.res-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.res-stats .stat { padding: 10px; }
+.res-stats .stat-num { font-size: 22px; }
+
+.res-grid { display: flex; flex-direction: column; gap: 8px; }
+.res-card { display: flex; align-items: stretch; background: var(--panel); }
+.res-num {
+  width: 40px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bg); font-size: 18px;
+}
+.res-members { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
+.res-member { display: flex; align-items: center; gap: 8px; }
+.res-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-pick { flex-shrink: 0; font-size: 11px; font-weight: 700; }
+
+.res-out {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px; border: 2px dashed var(--line);
+  font-size: 14px; font-weight: 600; color: var(--soft);
+}
+
+.res-actions { display: flex; flex-direction: column; gap: 10px; }
+.res-actions .btn-primary, .res-actions .btn-go { margin-right: 6px; }
+.res-algo { margin: 8px 0 0; font-size: 11px; color: var(--dim); }
+
+.res-list-head { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.res-key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--soft); }
+.res-key span { width: 10px; height: 10px; display: inline-block; }
+
+@media (max-width: 1023.98px) {
+  .res-left { flex-shrink: 0; }
+}
+
+@media (min-width: 1024px) {
+  .res-stamp { font-size: 18px; padding: 6px 12px; }
+  .res-stats .stat { padding: 14px; }
+  .res-stats .stat-num { font-size: 30px; }
+  .res-stats .stat-label { font-size: 13px; }
+  .res-desk-actions { margin-top: auto; }
+  .res-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-content: start; }
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who has ranked</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+.dd-scroll{display:block !important;overflow-y:scroll !important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#FFE14D #1F1242;padding-right:8px}
+.dd-scroll::-webkit-scrollbar{width:6px}
+.dd-scroll::-webkit-scrollbar-track{background:#1F1242}
+.dd-scroll::-webkit-scrollbar-thumb{background:#FFE14D}
+@keyframes dd-pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.dd-live{animation:dd-pulse 1.2s ease-in-out infinite}
+@keyframes dd-spin{to{transform:rotate(360deg)}}
+.dd-spin{animation:dd-spin .8s linear infinite}
+@keyframes dd-pop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.dd-pop{animation:dd-pop .35s cubic-bezier(.2,.9,.3,1.3)}
+@media (prefers-reduced-motion: reduce){.dd-live,.dd-spin,.dd-pop{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="1280" height="800" viewBox="0 0 1280 800" style="position: absolute; left: 0; top: 0">
+<path d="M980 60 L1260 340 L980 620" fill="none" stroke="#221449" stroke-width="90"></path>
+</svg>
+
+<div style="height: 72px; flex-shrink: 0; box-sizing: border-box; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #221449; position: relative">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="CaptainShareDesk.dc.html" aria-label="Back to the share link" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #3A2A70; box-sizing: border-box">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 L5 9 L12 16" fill="none" stroke="#F5F0FF" stroke-width="3"></path></svg>
+</a>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 22px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 13px; padding: 2px 8px; transform: skewX(-12deg)">.AI</span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 18px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFE14D">Social chair</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 16px; color: #140A2E; background: #FF6B1A; padding: 4px 12px; transform: skewX(-10deg)">KXR4</span>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 40px 48px 40px; display: flex; gap: 48px; position: relative">
+
+<div style="width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="dd-live" style="width: 10px; height: 10px; background: #7CF07A"></span>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #7CF07A">Live · Swim × Water Polo</span>
+</div>
+<h1 style="margin: 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 60px; line-height: 0.95">WHO HAS<br><span style="color: #FFE14D; text-shadow: 4px 4px 0 #FF3D8B">RANKED</span></h1>
+</div>
+
+<div style="background: #1F1242; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 10px">
+<span class="{{popClass}}" style="font-family: Bungee, Impact, sans-serif; font-size: 72px; line-height: 1; color: {{bigColor}}">{{done}}</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 28px; color: #8F80BF">/ {{total}}</span>
+<span style="flex: 1"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; font-weight: 700; color: #D9D0F5; line-height: 1.25"><span>{{headline}}</span><span style="color: #9E90CC">{{subline}}</span></span>
+</div>
+<div style="display: flex; gap: 2px; height: 16px">
+<sc-for list="{{segments}}" as="s" hint-placeholder-count="26">
+<span style="flex: 1; background: {{s.bg}}"></span>
+</sc-for>
+</div>
+<sc-for list="{{teamBars}}" as="t" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 4px; height: 16px; background: {{t.color}}; flex-shrink: 0"></span>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600">{{t.label}}</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 15px; color: {{t.color}}">{{t.count}}</span>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{hasWaiting}}">
+<button type="button" onClick="{{copyReminder}}" style="height: 48px; flex-shrink: 0; border: 2px solid {{remindFg}}; background: transparent; color: {{remindFg}}; font-family: Bungee, Impact, sans-serif; font-size: 15px; cursor: pointer">{{remindLabel}}</button>
+</sc-if>
+
+<div style="flex: 1"></div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="CaptainResultsDesk.dc.html" style="height: 64px; display: flex; align-items: center; justify-content: center; background: #FFE14D; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 22px">{{ctaLabel}}</a>
+<p style="margin: 6px 0 0; font-size: 13px; text-align: center; color: #9E90CC">{{ctaNote}}</p>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+<button type="button" onClick="{{tab.pick}}" style="{{tab.style}}">{{tab.label}}</button>
+</sc-for>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: #9E90CC">{{lastRefresh}}</span>
+<button type="button" onClick="{{refresh}}" aria-label="Refresh" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 2px solid #29C5FF; background: transparent; color: #29C5FF; cursor: pointer; font-family: Bungee, Impact, sans-serif; font-size: 13px">
+<svg class="{{spinClass}}" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M16 10 A6 6 0 1 1 13 4.8" fill="none" stroke="#29C5FF" stroke-width="2.6"></path><path d="M11 2 L15 4.5 L12 8" fill="none" stroke="#29C5FF" stroke-width="2.6"></path></svg>
+Refresh
+</button>
+</div>
+
+<div class="dd-scroll" style="flex: 1 1 0; min-height: 0; height: 0">
+<sc-if value="{{emptyList}}">
+<div style="padding: 60px 20px; text-align: center; border: 2px dashed #3A2A70; font-size: 16px; color: #8F80BF">{{emptyText}}</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="12">
+<div style="display: flex; align-items: center; gap: 12px; background: #1F1242; padding: 10px 12px 10px 10px; border-left: 4px solid {{p.color}}">
+<span style="width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; border: 2px solid {{p.color}}; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 14px; color: {{p.color}}">{{p.initials}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; line-height: 1.15">
+<span style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+<span style="display: flex; align-items: center; gap: 8px">
+<span class="{{p.pillClass}}" style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; background: {{p.pillBg}}; color: {{p.pillFg}}; border: 2px solid {{p.pillBorder}}">{{p.status}}</span>
+<span style="font-size: 11px; color: #9E90CC; white-space: nowrap">{{p.team}}</span>
+</span>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const swim = ['Alex Chen', 'Ben Ortiz', 'Chris Park', 'Danny Reyes', 'Eli Brooks', 'Finn Walsh', 'Gabe Kim', 'Henry Moss', 'Isaac Lee', 'Jack Turner', 'Kai Nguyen', 'Leo Grant', 'Marco Diaz', 'Noah Patel'];
+const polo = ['Maya Ross', 'Priya Shah', 'Jules Martin', 'Sam Rivera', 'Tess Cole', 'Nina Lopez', 'Ava Kim', 'Bella Hart', 'Cara Diaz', 'Dani Fox', 'Emma Wu', 'Gia Russo'];
+const ranked = ['Alex Chen', 'Chris Park', 'Eli Brooks', 'Gabe Kim', 'Henry Moss', 'Jack Turner', 'Kai Nguyen', 'Leo Grant', 'Noah Patel', 'Maya Ross', 'Priya Shah', 'Sam Rivera', 'Tess Cole', 'Ava Kim', 'Emma Wu', 'Gia Russo'];
+const ranking = ['Ben Ortiz', 'Isaac Lee', 'Jules Martin', 'Cara Diaz'];
+const mk = (team) => (n) => ({ name: n, team: team, status: ranked.includes(n) ? 'ranked' : ranking.includes(n) ? 'ranking' : 'waiting' });
+this.state = {
+people: swim.map(mk('a')).concat(polo.map(mk('b'))),
+filter: 'all',
+refreshing: false,
+tick: 0,
+copied: false
+};
+}
+refresh() {
+if (this.state.refreshing) return;
+this.setState({ refreshing: true });
+setTimeout(() => {
+let promoted = 0;
+let started = 0;
+const people = this.state.people.map((p) => {
+if (p.status === 'ranking' && promoted < 2) { promoted++; return { ...p, status: 'ranked' }; }
+if (p.status === 'waiting' && started < 2) { started++; return { ...p, status: 'ranking' }; }
+return p;
+});
+this.setState({ people: people, refreshing: false, tick: this.state.tick + 1, copied: false });
+}, 700);
+}
+copyReminder(names) {
+const text = 'Still need rankings from ' + names + '! Takes 1 min: mixer.ai/KXR4';
+try {
+if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+} catch (e) {}
+this.setState({ copied: true });
+}
+renderVals() {
+const people = this.state.people;
+const total = people.length;
+const done = people.filter((p) => p.status === 'ranked').length;
+const notDone = people.filter((p) => p.status !== 'ranked');
+const colors = { a: '#29C5FF', b: '#FF3D8B' };
+const labels = { a: "Men's Swim & Dive", b: "Women's Water Polo" };
+const short = { a: 'Swim & Dive', b: 'Water Polo' };
+const filter = this.state.filter;
+
+const segments = people
+.slice()
+.sort((x, y) => (x.status === 'ranked' ? 0 : 1) - (y.status === 'ranked' ? 0 : 1))
+.map((p) => ({ bg: p.status === 'ranked' ? colors[p.team] : p.status === 'ranking' ? '#4A3A80' : '#2A1A5C' }));
+
+const teamBars = ['a', 'b'].map((k) => {
+const team = people.filter((p) => p.team === k);
+return { color: colors[k], label: labels[k], count: team.filter((p) => p.status === 'ranked').length + ' / ' + team.length };
+});
+
+const order = { ranking: 0, waiting: 1, ranked: 2 };
+const shown = people
+.filter((p) => filter === 'all' || (filter === 'waiting' ? p.status !== 'ranked' : p.status === 'ranked'))
+.slice()
+.sort((x, y) => order[x.status] - order[y.status]);
+const pill = {
+ranked: { status: 'Ranked', bg: '#7CF07A', fg: '#140A2E', border: '#7CF07A', cls: '' },
+ranking: { status: 'Ranking…', bg: 'transparent', fg: '#FFE14D', border: '#FFE14D', cls: 'dd-live' },
+waiting: { status: 'Not yet', bg: 'transparent', fg: '#8F80BF', border: '#3A2A70', cls: '' }
+};
+const rows = shown.map((p) => {
+const parts = p.name.split(' ');
+const s = pill[p.status];
+return {
+name: p.name,
+team: short[p.team],
+color: colors[p.team],
+initials: parts[0][0] + (parts[1] ? parts[1][0] : ''),
+status: s.status, pillBg: s.bg, pillFg: s.fg, pillBorder: s.border, pillClass: s.cls
+};
+});
+
+const tabDefs = [
+{ key: 'all', label: 'All ' + total },
+{ key: 'waiting', label: 'Waiting ' + notDone.length },
+{ key: 'ranked', label: 'Ranked ' + done }
+];
+const tabs = tabDefs.map((t) => {
+const on = t.key === filter;
+return {
+label: t.label,
+pick: () => this.setState({ filter: t.key }),
+style: 'height: 40px; padding: 0 18px; border: 2px solid ' + (on ? '#FFE14D' : '#3A2A70') + '; background: ' + (on ? '#FFE14D' : 'transparent') + '; color: ' + (on ? '#140A2E' : '#D9D0F5') + '; font-family: Chakra Petch, Helvetica, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer'
+};
+});
+
+const firstNames = notDone.map((p) => p.name.split(' ')[0]);
+const nameList = firstNames.length <= 1 ? firstNames.join('') : firstNames.slice(0, -1).join(', ') + ' and ' + firstNames[firstNames.length - 1];
+const allIn = notDone.length === 0;
+const pct = Math.round((done / total) * 100);
+
+return {
+done: done,
+total: total,
+bigColor: allIn ? '#7CF07A' : '#FFE14D',
+popClass: this.state.tick % 2 ? 'dd-pop' : '',
+headline: allIn ? 'Everyone\'s in' : pct + '% in',
+subline: allIn ? 'Ready to mix' : notDone.length + ' to go',
+segments: segments,
+teamBars: teamBars,
+tabs: tabs,
+rows: rows,
+emptyList: rows.length === 0,
+emptyText: filter === 'waiting' ? 'Everyone has ranked. Time to mix.' : 'No one has finished yet.',
+spinClass: this.state.refreshing ? 'dd-spin' : '',
+lastRefresh: this.state.refreshing ? 'Checking…' : 'Updated just now',
+refresh: () => this.refresh(),
+hasWaiting: !allIn,
+remindLabel: this.state.copied ? 'Reminder copied' : 'Copy reminder for the chat',
+remindFg: this.state.copied ? '#7CF07A' : '#29C5FF',
+copyReminder: () => this.copyReminder(nameList),
+ctaLabel: allIn ? 'Make the groups' : 'Make groups now',
+ctaNote: allIn ? 'Everyone ranked. Ranking closes and groups get made.' : notDone.length + ' still out. Anyone who hasn\'t ranked gets matched randomly.'
+};
+}
+}
+</script>
+</body>
+</html>

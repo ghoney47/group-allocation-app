@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locked in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+@keyframes pdd-slam{0%{transform:scale(2.2) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.pdd-stamp{animation:pdd-slam .5s cubic-bezier(.2,.9,.3,1.2) .1s both}
+@keyframes pdd-grow{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.pdd-bar{transform-origin:left;animation:pdd-grow .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes pdd-in{0%{opacity:0;transform:translateX(-30px)}100%{opacity:1;transform:translateX(0)}}
+.pdd-row{animation:pdd-in .35s ease-out both}
+@keyframes pdd-eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.pdd-eq{transform-origin:bottom;animation:pdd-eq .9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pdd-stamp,.pdd-bar,.pdd-row,.pdd-eq{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="1280" height="800" viewBox="0 0 1280 800" style="position: absolute; left: 0; top: 0">
+<path d="M900 40 L1240 380 L900 720" fill="none" stroke="#221449" stroke-width="110"></path>
+<rect x="-80" y="700" width="420" height="22" fill="#FF3D8B" transform="skewX(-30)"></rect>
+<rect x="-60" y="734" width="320" height="22" fill="#29C5FF" transform="skewX(-30)"></rect>
+<rect x="-40" y="768" width="220" height="22" fill="#FFE14D" transform="skewX(-30)"></rect>
+</svg>
+
+<div style="height: 72px; flex-shrink: 0; box-sizing: border-box; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #221449; position: relative">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 22px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 13px; padding: 2px 8px; transform: skewX(-12deg)">.AI</span>
+</div>
+<div style="display: flex; align-items: center; gap: 18px">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700">
+<span style="width: 34px; height: 34px; box-sizing: border-box; border: 2px solid #29C5FF; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 12px; color: #29C5FF">AC</span>
+Alex Chen
+</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 16px; color: #140A2E; background: #FF6B1A; padding: 4px 12px; transform: skewX(-10deg)">KXR4</span>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 40px 48px; display: flex; gap: 56px; position: relative">
+
+<div style="width: 500px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Swim × Water Polo · Saturday</span>
+<span class="pdd-stamp" style="align-self: flex-start; border: 6px solid #7CF07A; color: #7CF07A; padding: 10px 24px; font-family: Bungee, Impact, sans-serif; font-size: 80px; line-height: 1; transform: rotate(-6deg); margin-top: 14px">LOCKED IN</span>
+<p style="margin: 18px 0 0; font-size: 20px; line-height: 1.4; color: #D9D0F5; max-width: 420px">Nice. Hang tight until your social chair reveals the groups.</p>
+<div style="flex: 1"></div>
+<a href="PlayerRankDesk.dc.html" style="width: 340px; height: 60px; display: flex; align-items: center; justify-content: center; border: 3px solid #29C5FF; box-sizing: border-box; color: #29C5FF; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 19px">Change my coins</a>
+<p style="margin: 0; font-size: 14px; color: #9E90CC">You can change them until the reveal. This page updates by itself.</p>
+<a href="PlayerRevealDesk.dc.html" style="align-self: flex-start; font-size: 13px; color: #5A4A90; text-decoration: underline">Demo: skip to the reveal</a>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="flex: 1; min-height: 0; background: #1F1242; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Where your 100 coins went</p>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 16px; color: #7CF07A">100 / 100</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around">
+<sc-for list="{{picks}}" as="p" hint-placeholder-count="6">
+<div class="pdd-row" style="display: flex; align-items: center; gap: 16px; animation-delay: {{p.delay}}">
+<span style="width: 34px; flex-shrink: 0; font-family: Bungee, Impact, sans-serif; font-size: 16px; color: {{p.rankColor}}">#{{p.rank}}</span>
+<span style="width: 140px; flex-shrink: 0; display: flex; flex-direction: column; line-height: 1.15"><span style="font-size: 18px; font-weight: 700">{{p.first}}</span><span style="font-size: 12px; color: #9E90CC">{{p.last}}</span></span>
+<span style="flex: 1; height: 26px; background: #2A1A5C; position: relative"><span class="pdd-bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{p.width}}; background: {{p.barColor}}; animation-delay: {{p.delay}}"></span></span>
+<span style="width: 44px; flex-shrink: 0; text-align: right; font-family: Bungee, Impact, sans-serif; font-size: 20px; color: #FFE14D">{{p.coins}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #1F1242; padding: 20px 24px; display: flex; align-items: center; gap: 20px; flex-shrink: 0">
+<div aria-hidden="true" style="display: flex; align-items: flex-end; gap: 4px; height: 40px; flex-shrink: 0">
+<span class="pdd-eq" style="width: 7px; height: 40px; background: #FF3D8B; animation-delay: 0s"></span>
+<span class="pdd-eq" style="width: 7px; height: 40px; background: #FFE14D; animation-delay: .15s"></span>
+<span class="pdd-eq" style="width: 7px; height: 40px; background: #29C5FF; animation-delay: .3s"></span>
+<span class="pdd-eq" style="width: 7px; height: 40px; background: #7CF07A; animation-delay: .45s"></span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 24px">17 / 26 IN</span>
+<span style="font-size: 14px; color: #D9D0F5">Waiting on the rest of the room</span>
+</div>
+<div style="width: 260px; display: flex; gap: 2px; height: 14px; flex-shrink: 0">
+<sc-for list="{{room}}" as="s" hint-placeholder-count="26">
+<span style="flex: 1; background: {{s.bg}}"></span>
+</sc-for>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const coins = [['Maya Ross', 30], ['Priya Shah', 20], ['Sam Rivera', 15], ['Tess Cole', 15], ['Ava Kim', 10], ['Emma Wu', 10]];
+let rank = 0;
+let prev = null;
+const picks = coins.map((c, i) => {
+if (c[1] !== prev) { rank = i + 1; prev = c[1]; }
+const parts = c[0].split(' ');
+return {
+rank: rank,
+first: parts[0],
+last: parts[1],
+coins: c[1],
+width: Math.round((c[1] / 30) * 100) + '%',
+barColor: rank === 1 ? '#7CF07A' : rank <= 3 ? '#FFE14D' : '#FF3D8B',
+rankColor: rank === 1 ? '#7CF07A' : '#9E90CC',
+delay: (0.4 + i * 0.08).toFixed(2) + 's'
+};
+});
+const room = [];
+for (let i = 0; i < 26; i++) room.push({ bg: i < 17 ? (i % 2 ? '#FF3D8B' : '#29C5FF') : '#2A1A5C' });
+return { picks: picks, room: room };
+}
+}
+</script>
+</body>
+</html>

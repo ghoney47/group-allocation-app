@@ -1,0 +1,75 @@
+.cr-title { font-size: 36px; }
+.cr-left { flex-shrink: 0; gap: 12px; }
+.cr-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; }
+.cr-mode {
+  height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: transparent; border: 2px solid var(--line); color: var(--soft); cursor: pointer; padding: 0;
+  transform: skewX(-8deg);
+}
+.cr-mode .display { font-size: 16px; }
+.cr-mode-sub { font-size: 11px; font-weight: 600; }
+.cr-mode[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--bg); box-shadow: 4px 4px 0 var(--pink); }
+
+.cr-links { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.cr-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cr-error { flex-basis: 100%; margin: 0 0 4px 10px; font-size: 12px; font-weight: 600; color: var(--orange); }
+.cr-bar { width: 6px; height: 40px; flex-shrink: 0; }
+.cr-link { height: 40px; flex: 1; min-width: 0; font-size: 13px; }
+.cr-import {
+  height: 40px; width: 80px; flex-shrink: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: var(--bg); font-family: var(--display); font-size: 13px;
+}
+
+.cr-right { min-height: 0; }
+.cr-teams { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cr-team {
+  min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px;
+  background: #180D38; border-top: 4px solid; padding: 10px;
+}
+.cr-everyone { flex: 1; }
+.cr-team-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.cr-team-label { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-count { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.cr-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.cr-person { min-height: 44px; padding: 0 0 0 6px; gap: 8px; }
+.cr-x { width: 32px; height: 44px; flex-shrink: 0; border: 0; background: transparent; color: var(--faint); font-size: 18px; cursor: pointer; }
+.cr-x:hover { color: var(--pink); }
+.cr-add { display: flex; gap: 6px; flex-shrink: 0; }
+.cr-add .input { height: 40px; font-size: 14px; min-width: 0; width: auto; flex: 1 1 0; }
+.cr-plus { flex-shrink: 0; }
+.cr-plus { width: 40px; height: 40px; flex-shrink: 0; border: 0; color: var(--bg); font-family: var(--display); font-size: 20px; cursor: pointer; }
+.cr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+.cr-summary { display: flex; align-items: center; gap: 10px; background: var(--panel); padding: 12px 14px; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+.cr-size { justify-content: space-between; padding: 6px 6px 6px 14px; }
+.cr-size-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--soft); }
+.cr-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.cr-step { width: 40px; height: 40px; border: 2px solid var(--line); background: transparent; color: var(--text); font-family: var(--display); font-size: 18px; cursor: pointer; padding: 0; }
+.cr-size-input {
+  width: 52px; height: 40px; text-align: center; background: var(--bg); border: 2px solid var(--line);
+  color: var(--yellow); font-family: var(--display); font-size: 18px; outline: none; border-radius: 0;
+}
+.cr-size-input:focus { border-color: var(--blue); }
+.cr-phone-bottom { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+.cr-phone-bottom .btn { margin-top: 2px; }
+
+@media (min-width: 1024px) {
+  .cr-title { font-size: 64px; }
+  .cr-left { gap: 16px; }
+  .cr-mode { height: 64px; }
+  .cr-mode .display { font-size: 18px; }
+  .cr-mode-sub { font-size: 12px; }
+  .cr-bar { width: 8px; height: 46px; }
+  .cr-link { height: 46px; font-size: 14px; }
+  .cr-import { height: 46px; width: 92px; font-size: 14px; }
+  .cr-desk-bottom { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .cr-teams { gap: 24px; }
+  .cr-team { padding: 16px; gap: 10px; }
+  .cr-team-label { font-size: 18px; }
+  .cr-count { font-size: 14px; }
+  .cr-person { min-height: 48px; padding-left: 8px; }
+  .cr-add .input, .cr-plus { height: 46px; }
+  .cr-plus { width: 46px; }
+  .cr-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}

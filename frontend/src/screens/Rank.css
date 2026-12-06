@@ -1,0 +1,45 @@
+.rank-head { display: flex; flex-direction: column; gap: 6px; }
+.rank-bank { padding: 12px 14px; gap: 10px; flex-shrink: 0; }
+.rank-bank-top { display: flex; align-items: baseline; gap: 8px; }
+.rank-left-num { font-size: 40px; line-height: 1; }
+.rank-left-label { font-size: 13px; font-weight: 700; color: var(--soft); }
+.rank-reset {
+  height: 30px; padding: 0 10px; align-self: center;
+  border: 2px solid var(--line); background: transparent; color: var(--muted);
+  font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+}
+.rank-reset:hover { color: var(--text); border-color: var(--blue); }
+.rank-cta { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+.rank-grid > * + * { margin-top: 6px; }
+.rank-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px; background: var(--panel);
+  border-left: 4px solid var(--panel);
+}
+.rank-row.has { background: var(--panel-2); border-left-color: var(--yellow); }
+.rank-row.first { border-left-color: var(--green); }
+.rank-btn {
+  width: 36px; height: 36px; padding: 0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.rank-btn.minus { border: 2px solid var(--line); background: transparent; color: var(--text); }
+.rank-btn.plus { border: 0; background: var(--yellow); color: var(--bg); }
+.rank-btn:active { transform: translate(1px, 1px); }
+.rank-coins { width: 34px; flex-shrink: 0; text-align: center; font-size: 18px; }
+
+.rank-top { gap: 8px; }
+.rank-top-row { display: flex; align-items: center; gap: 10px; }
+.rank-top-name { width: 80px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-top-bar { flex: 1; height: 12px; background: var(--well); position: relative; }
+.rank-top-bar > span { position: absolute; left: 0; top: 0; bottom: 0; transition: width .2s ease; }
+
+@media (max-width: 1023.98px) {
+  .rank-head .title { font-size: clamp(32px, 9.5vw, 40px); }
+}
+@media (min-width: 1024px) {
+  .rank-desk-cta { margin-top: auto; }
+  .rank-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; }
+  .rank-grid > * + * { margin-top: 0; }
+}

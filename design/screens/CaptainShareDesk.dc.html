@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share the link</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="1280" height="800" viewBox="0 0 1280 800" style="position: absolute; left: 0; top: 0">
+<path d="M380 140 L620 380 L380 620" fill="none" stroke="#1B1040" stroke-width="72"></path>
+</svg>
+
+<div style="height: 72px; flex-shrink: 0; box-sizing: border-box; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #221449; position: relative">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="CaptainCreateDesk.dc.html" aria-label="Back to edit the mixer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 2px solid #3A2A70; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><path d="M12 2 L5 9 L12 16" fill="none" stroke="#F5F0FF" stroke-width="3"></path></svg>
+</a>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 22px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 13px; padding: 2px 8px; transform: skewX(-12deg)">.AI</span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFE14D">Social chair</span>
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 14px; color: #140A2E; background: #FF6B1A; padding: 3px 10px; transform: skewX(-10deg)">KXR4</span>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 40px 48px; display: flex; gap: 56px; position: relative">
+
+<div style="width: 520px; flex-shrink: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 72px; line-height: 0.95">SEND IT TO<br><span style="color: #FFE14D; text-shadow: 4px 4px 0 #FF3D8B">THE CHAT</span></h1>
+<p style="margin: 0; font-size: 18px; color: #D9D0F5">Swim × Water Polo, Saturday · 1-to-1 · 14 vs 12</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Mixer code</p>
+<div style="align-self: flex-start; background: #FF6B1A; box-shadow: 8px 8px 0 #29C5FF; padding: 0 32px; transform: skewX(-10deg)">
+<p style="margin: 0; font-family: Bungee, Impact, sans-serif; font-size: 120px; line-height: 1.05; color: #140A2E; letter-spacing: 0.04em">KXR4</p>
+</div>
+</div>
+<div style="flex: 1"></div>
+<a href="CaptainDashboardDesk.dc.html" style="height: 64px; width: 420px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FFE14D; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 22px">See who has ranked</a>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Link</p>
+<div style="display: flex; align-items: center; gap: 10px; background: #1F1242; padding: 10px 10px 10px 20px">
+<span style="flex: 1; min-width: 0; font-size: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">mixer.ai/KXR4</span>
+<button type="button" onClick="{{copyLink}}" style="height: 52px; padding: 0 22px; border: 0; background: {{linkBtnBg}}; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 16px; cursor: pointer">{{linkBtn}}</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; background: #180D38; padding: 20px 24px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Message for the group chat</p>
+<div style="align-self: flex-end; max-width: 440px; background: #2D5BFF; color: #FFFFFF; padding: 14px 18px; border-radius: 22px 22px 4px 22px; font-size: 17px; line-height: 1.45">Mixer Saturday! Rank who you want to meet so we can make the pairs. Takes 1 min: mixer.ai/KXR4</div>
+<button type="button" onClick="{{copyMsg}}" style="align-self: flex-end; height: 48px; padding: 0 20px; border: 2px solid #29C5FF; background: transparent; color: #29C5FF; font-family: Bungee, Impact, sans-serif; font-size: 15px; cursor: pointer">{{msgBtn}}</button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; border: 2px dashed #3A2A70; padding: 20px 24px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">In the room? Put this screen up</p>
+<p style="margin: 0; font-size: 15px; color: #D9D0F5">Everyone can type the link on their phone.</p>
+<p style="margin: 4px 0 0; font-family: Bungee, Impact, sans-serif; font-size: 40px; line-height: 1; color: #FFE14D">MIXER.AI/KXR4</p>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { copied: null };
+}
+copy(text, which) {
+try {
+if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+} catch (e) {}
+this.setState({ copied: which });
+}
+renderVals() {
+const c = this.state.copied;
+return {
+linkBtn: c === 'link' ? 'Copied' : 'Copy link',
+linkBtnBg: c === 'link' ? '#7CF07A' : '#29C5FF',
+msgBtn: c === 'msg' ? 'Copied' : 'Copy message',
+copyLink: () => this.copy('https://mixer.ai/KXR4', 'link'),
+copyMsg: () => this.copy('Mixer Saturday! Rank who you want to meet so we can make the pairs. Takes 1 min: mixer.ai/KXR4', 'msg')
+};
+}
+}
+</script>
+</body>
+</html>

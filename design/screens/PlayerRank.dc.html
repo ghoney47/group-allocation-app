@@ -122,7 +122,7 @@ plus: () => this.add(n, 5)
 };
 });
 const meter = [];
-for (let i = 0; i < 20; i++) meter.push({ bg: i < spent / 5 ? '#FFE14D' : '#2A1A5C' });
+for (let i = 0; i < 20; i++) meter.push({ bg: i < (100 - spent) / 5 ? '#FFE14D' : '#2A1A5C' });
 return {
 rows: rows,
 meter: meter,

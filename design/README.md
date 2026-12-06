@@ -1,8 +1,8 @@
 # mixer.ai — frontend designs
 
-Screen mockups for the mixer.ai frontend, made in Claude Design. Style: "Arcade Night" (dark purple `#140A2E`, yellow `#FFE14D`, pink `#FF3D8B`, blue `#29C5FF`, green `#7CF07A`, orange `#FF6B1A`; fonts Bungee + Chakra Petch). Every screen is a 390×844 phone frame.
+Screen mockups for the mixer.ai frontend, made in Claude Design. Style: "Arcade Night" (dark purple `#140A2E`, yellow `#FFE14D`, pink `#FF3D8B`, blue `#29C5FF`, green `#7CF07A`, orange `#FF6B1A`; fonts Bungee + Chakra Petch). Every screen has a 390×844 phone version (`Name.dc.html`) and a 1280×800 laptop version (`NameDesk.dc.html`).
 
-All names and numbers in these files are sample data. Nothing is wired to a backend yet.
+All names and numbers in these files are sample data. The working site built from them is in `frontend/`.
 
 ## Flow
 
