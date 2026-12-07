@@ -59,6 +59,6 @@ citations above cover that.
 ## Why not the Kaggle "Dynamic Student-Project Matching" dataset
 
 Considered and rejected on 2026-12-06. It is bipartite student-to-project
-assignment (200 students, 50 projects, outcome scores) with **no**
+assignment (200 students, ~47 projects, retrospective outcome scores) with **no**
 agent-over-agent preferences, so it cannot feed a hedonic coalition mechanism.
 <https://www.kaggle.com/datasets/ziya07/dynamic-student-project-matching-dataset>
