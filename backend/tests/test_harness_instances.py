@@ -77,10 +77,31 @@ def test_no_noise_never_leaves_a_clique_mate_at_zero():
                         assert alloc[i][j] > 0, f"seed {seed}: {i} scored mate {j} at 0"
 
 
-def test_every_target_gets_at_least_one_when_the_budget_allows():
-    # 100 over 11 others: nobody need be scored zero, so nobody is.
-    alloc = random_instance(12, random.Random(1), budget=100)
-    assert all(v > 0 for points in alloc.values() for v in points.values())
+def test_clique_mates_are_floored_at_one_even_with_noise():
+    # The floor exists so clique-mates are never indistinguishable from
+    # outsiders. It applies to the inside-clique spend at any noise level.
+    alloc = clustered_instance(12, k=3, rng=random.Random(1), noise=0.2)
+    cliques = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]]
+    for clique in cliques:
+        for i in clique:
+            assert all(alloc[i][j] > 0 for j in clique if j != i)
+
+
+def test_a_generous_budget_still_leaves_zeros_outside_the_clique():
+    """The floor must NOT reach the outside-clique spend.
+
+    Strictly-Pareto-improving moves require everyone left behind to have
+    scored the mover at exactly zero. Flooring every allocation at 1 silences
+    that metric entirely at generous budgets, so zeros outside the clique have
+    to survive.
+    """
+    alloc = clustered_instance(13, k=3, rng=random.Random(1), budget=100)
+    assert sum(1 for p in alloc.values() for v in p.values() if v == 0) > 0
+
+
+def test_random_instance_keeps_zeros_at_a_generous_budget():
+    alloc = random_instance(13, random.Random(1), budget=100)
+    assert sum(1 for p in alloc.values() for v in p.values() if v == 0) > 0
 
 
 def test_zeros_are_unavoidable_when_the_budget_is_smaller_than_the_roster():

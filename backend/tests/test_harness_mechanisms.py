@@ -12,6 +12,11 @@ from backend.testing_harness.mechanisms import (
 )
 
 
+def _first_in_order_n(alloc, seed, count):
+    """The first `count` agents of the seeded shuffle the mechanisms use."""
+    return random.Random(seed).sample(sorted(alloc), len(alloc))[:count]
+
+
 def _first_in_order(alloc, seed):
     """The agent `sd_team`'s seeded shuffle puts first.
 
@@ -82,3 +87,29 @@ def test_clustered_instance_with_no_noise_is_solved_by_sd_team():
     alloc = clustered_instance(9, k=3, rng=random.Random(5), noise=0.0)
     groups = sd_team(alloc, k=3, seed=1)
     assert sorted(sorted(g) for g in groups) == [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+
+
+def test_sd_join_seeds_one_agent_per_group_before_anyone_chooses():
+    """Without seeding, sd_join collapses into random allocation.
+
+    Every allocation to a clique-mate is positive, so any non-empty group beats
+    an empty one (scored 0) and agents simply pile into the current group until
+    it fills — which is exactly random_allocation's chunking of the same
+    shuffle. Seeding one agent per group, as TTC does, means every agent
+    compares real group averages and the mechanism is a genuine greedy
+    counterpart rather than a reshuffle.
+    """
+    alloc = clustered_instance(12, k=3, rng=random.Random(1))
+    groups = sd_join(alloc, k=3, seed=4)
+    seeded = _first_in_order_n(alloc, seed=4, count=4)  # ceil(12/3) = 4 groups
+    homes = {next(i for i, g in enumerate(groups) if a in g) for a in seeded}
+    assert len(homes) == 4, "the first four agents must seed four distinct groups"
+
+
+def test_sd_join_is_not_just_random_allocation():
+    alloc = clustered_instance(12, k=3, rng=random.Random(7))
+    differ = sum(
+        sd_join(alloc, k=3, seed=s) != random_allocation(alloc, k=3, seed=s)
+        for s in range(30)
+    )
+    assert differ == 30

@@ -40,17 +40,23 @@ def ttc(
 def sd_join(
     alloc: Allocations, k: int, seed: int, budget: int = 100
 ) -> list[list[int]]:
-    """Each agent in random order joins the open group it values most."""
-    order, rng = _shuffled(alloc, seed)
-    groups: list[list[int]] = [[] for _ in range(ceil(len(order) / k))]
+    """Each agent in random order joins the open group it values most.
 
-    for agent in order:
+    Groups are seeded one agent each first, exactly as TTC does. That is not
+    cosmetic: with empty groups scored at 0, any group holding anyone at all
+    wins, so agents pile into the current group until it fills and the result
+    is literally `random_allocation`'s chunking of the same shuffle. Seeding
+    means every agent compares real group averages, which is what makes this a
+    greedy counterpart to TTC rather than a reshuffle.
+    """
+    order, rng = _shuffled(alloc, seed)
+    seeds = ceil(len(order) / k)
+    groups: list[list[int]] = [[agent] for agent in order[:seeds]]
+
+    for agent in order[seeds:]:
         open_groups = [i for i, g in enumerate(groups) if len(g) < k]
-        # An empty group scores 0: agent_group_utility divides by len(group)
-        # and must not be called on one.
         scores = {
-            i: agent_group_utility(alloc, agent, groups[i]) if groups[i] else 0.0
-            for i in open_groups
+            i: agent_group_utility(alloc, agent, groups[i]) for i in open_groups
         }
         best = max(scores.values())
         groups[rng.choice([i for i in open_groups if scores[i] == best])].append(agent)

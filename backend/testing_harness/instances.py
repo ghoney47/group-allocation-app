@@ -11,7 +11,12 @@ import random
 from backend.prefs import Allocations
 
 
-def _spend(rng: random.Random, targets: list[int], amount: int) -> dict[int, int]:
+def _spend(
+    rng: random.Random,
+    targets: list[int],
+    amount: int,
+    floor_at_one: bool = False,
+) -> dict[int, int]:
     """Distribute exactly `amount` over `targets` with lopsided weights.
 
     Weights are squared uniforms rather than flat ones, so an agent has clear
@@ -19,20 +24,25 @@ def _spend(rng: random.Random, targets: list[int], amount: int) -> dict[int, int
     every mechanism look the same. The rounding remainder goes to the first
     target, which keeps the total exact.
 
-    **Every target is floored at 1 whenever `amount` allows it.** Without that
-    floor the lopsided weights zero out a target a few percent of the time, and
-    a clique-mate scored at zero is indistinguishable from an outsider — which
-    would defeat `clustered_instance(noise=0.0)`, whose whole purpose is to make
-    the latent cliques trivially findable. When `amount` is smaller than the
-    number of targets, zeros are unavoidable by pigeonhole, and that is the
-    tiny-budget coarseness the budget sweep exists to measure.
+    `floor_at_one` guarantees every target at least 1 point when `amount`
+    allows it. Only the inside-clique spend asks for it: without the floor the
+    lopsided weights zero out a clique-mate a few percent of the time, and a
+    clique-mate scored at zero is indistinguishable from an outsider, which
+    defeats `clustered_instance(noise=0.0)`.
+
+    It is deliberately **off** everywhere else. Zeros carry information: a
+    strictly-Pareto-improving move requires everyone left behind to have scored
+    the mover at exactly zero, so flooring every allocation would silence that
+    metric completely at generous budgets. Zeros are also unavoidable when
+    `amount` is smaller than the number of targets, which is the tiny-budget
+    coarseness the budget sweep exists to measure.
     """
     if not targets:
         return {}
     if amount <= 0:
         return {t: 0 for t in targets}
 
-    floor = 1 if amount >= len(targets) else 0
+    floor = 1 if floor_at_one and amount >= len(targets) else 0
     spare = amount - floor * len(targets)
 
     weights = [rng.random() ** 2 for _ in targets]
@@ -93,7 +103,7 @@ def clustered_instance(
         if not outsiders:
             inside = budget
 
-        points = _spend(rng, mates, inside)
+        points = _spend(rng, mates, inside, floor_at_one=True)
         points.update(_spend(rng, outsiders, budget - inside))
         alloc[i] = points
     return alloc
