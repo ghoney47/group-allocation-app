@@ -18,11 +18,22 @@ def _spend(rng: random.Random, targets: list[int], amount: int) -> dict[int, int
     favourites instead of near-equal regard for everyone — flat preferences make
     every mechanism look the same. The rounding remainder goes to the first
     target, which keeps the total exact.
+
+    **Every target is floored at 1 whenever `amount` allows it.** Without that
+    floor the lopsided weights zero out a target a few percent of the time, and
+    a clique-mate scored at zero is indistinguishable from an outsider — which
+    would defeat `clustered_instance(noise=0.0)`, whose whole purpose is to make
+    the latent cliques trivially findable. When `amount` is smaller than the
+    number of targets, zeros are unavoidable by pigeonhole, and that is the
+    tiny-budget coarseness the budget sweep exists to measure.
     """
     if not targets:
         return {}
     if amount <= 0:
         return {t: 0 for t in targets}
+
+    floor = 1 if amount >= len(targets) else 0
+    spare = amount - floor * len(targets)
 
     weights = [rng.random() ** 2 for _ in targets]
     total = sum(weights)
@@ -30,7 +41,7 @@ def _spend(rng: random.Random, targets: list[int], amount: int) -> dict[int, int
         weights = [1.0] * len(targets)
         total = float(len(targets))
 
-    points = [int(amount * w / total) for w in weights]
+    points = [floor + int(spare * w / total) for w in weights]
     points[0] += amount - sum(points)
     return dict(zip(targets, points))
 
