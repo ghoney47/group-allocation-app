@@ -113,3 +113,52 @@ def test_sd_join_is_not_just_random_allocation():
         for s in range(30)
     )
     assert differ == 30
+
+
+@pytest.mark.parametrize("n,k", [(12, 3), (20, 4), (25, 5), (50, 25)])
+def test_sd_join_anchors_the_same_agents_as_ttc(n, k):
+    """The TTC vs sd_join comparison is meant to isolate the allocation rule.
+
+    Both anchor one agent per group at round zero and never move them, so the
+    comparison is strongest when they anchor the *same* agents for a given
+    seed. Taking the first g of a full shuffle only coincided with TTC's
+    rng.sample(agents, g) by accident of CPython's sampling branch — it matched
+    at n=12 and n=20 but only 12/30 seeds at n=25, k=5.
+    """
+    alloc = random_instance(n, random.Random(n))
+    for seed in range(20):
+        ttc_anchors = {g[0] for g in MECHANISMS["ttc"](alloc, k=k, seed=seed)}
+        join_anchors = {g[0] for g in sd_join(alloc, k=k, seed=seed)}
+        assert ttc_anchors == join_anchors, f"n={n} k={k} seed={seed}"
+
+
+def test_sd_team_first_dictator_is_reported_no_improving_move():
+    """The spec's reference check: if the metric disagrees, suspect the metric.
+
+    The first dictator provably receives the best group available to anyone, so
+    no destination can improve it. A metric that reports one is wrong before
+    the mechanism is — which is exactly the failure that `pareto_moves`
+    comparing raw sums while `welfare` averaged would have produced.
+    """
+    for seed in range(40):
+        alloc = clustered_instance(13, k=3, rng=random.Random(seed))
+        groups = sd_team(alloc, k=3, seed=seed)
+        first = _first_in_order_n(alloc, seed=seed, count=1)[0]
+        mine = next(g for g in groups if first in g)
+        here = sum(alloc[first][m] for m in mine if m != first) / len(mine)
+        for group in groups:
+            if group is not mine and len(group) < 3:
+                there = sum(alloc[first][m] for m in group) / (len(group) + 1)
+                assert there <= here, (
+                    f"seed {seed}: dictator {first} would gain by joining {group}"
+                )
+
+
+@pytest.mark.parametrize("name", ["ttc", "sd_join", "sd_team", "random"])
+@pytest.mark.parametrize("k", [0, -1])
+def test_every_mechanism_rejects_a_nonsense_group_size(name, k):
+    # sd_team used to return oversized groups at k=0 and random_allocation
+    # silently returned an empty partition at k=-1, dropping every agent.
+    alloc = random_instance(6, random.Random(1))
+    with pytest.raises(ValueError):
+        MECHANISMS[name](alloc, k=k, seed=1)

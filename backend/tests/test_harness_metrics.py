@@ -88,3 +88,40 @@ def test_no_move_into_a_full_group():
 def test_zero_fraction_counts_unspent_relationships():
     alloc = {0: {1: 100, 2: 0}, 1: {0: 100, 2: 0}, 2: {0: 50, 1: 50}}
     assert zero_fraction(alloc) == pytest.approx(2 / 6)
+
+
+# Agent 1 gains by joining [2, 3] on raw sums, and nobody it leaves behind
+# valued it — but 2 and 3 each go from 100/2 = 50 to 100/3 = 33.3, so under the
+# size-averaged utility that `welfare` reports they are strictly hurt.
+AVG_BLOCKS_MOVE = {
+    0: {1: 0, 2: 50, 3: 50}, 1: {0: 0, 2: 100, 3: 0},
+    2: {3: 100, 0: 0, 1: 0},  3: {2: 100, 0: 0, 1: 0},
+}
+# Groups of different sizes, so a swap changes each mover's denominator.
+# Agent 0 gains 30 -> 40 on raw sums but 15.0 -> 13.3 once averaged.
+UNEVEN = {
+    0: {1: 30, 2: 30, 3: 20, 4: 20}, 1: {0: 70, 2: 10, 3: 10, 4: 10},
+    2: {0: 10, 1: 60, 3: 15, 4: 15},
+    3: {2: 40, 4: 40, 0: 10, 1: 10}, 4: {2: 40, 3: 40, 0: 10, 1: 10},
+}
+
+
+def test_pareto_uses_the_same_averaged_utility_as_welfare():
+    """A move that helps on raw sums but hurts the destination once averaged.
+
+    The spec claimed every member of the destination weakly gains
+    automatically, so no third check was needed. That holds for raw sums and is
+    false for the size-averaged utility `welfare` reports: raw counts 2 moves
+    here, averaged counts 0.
+    """
+    assert pareto_improving_moves(AVG_BLOCKS_MOVE, [[0, 1], [2, 3]], k=3) == 0
+
+
+def test_blocking_pairs_account_for_differing_group_sizes():
+    """A swap between a pair and a trio changes each mover's denominator.
+
+    Agent 0 goes from 30 to 40 raw points, but from 30/2 = 15.0 to 40/3 = 13.3
+    once averaged — so it does not actually gain and the pair does not block.
+    Raw comparison counts 1 here.
+    """
+    assert blocking_pairs(UNEVEN, [[0, 1], [2, 3, 4]]) == 0

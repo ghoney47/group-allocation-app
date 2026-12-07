@@ -119,7 +119,11 @@ u_i = ( Σ_{j ∈ G(i), j≠i} alloc[i][j] ) / |G(i)|
 ```
 
 Total welfare is `Σ_i u_i`, also reported per agent (`/ n`) so instances of
-different sizes are comparable. A singleton scores 0 — it captured none of its
+different sizes are comparable. The per-agent form is what the printed table
+shows. Welfare is homogeneous of degree 1 in the budget, so the budget sweep
+additionally reports `welfare / budget` — the only cross-budget-comparable
+form, and the one that shows whether match quality actually changed rather than
+just restating that a larger budget is a larger number. A singleton scores 0 — it captured none of its
 budget — which the `|G(i)|` denominator produces naturally without a special
 case.
 
@@ -152,6 +156,13 @@ by trading places:
 - `i` would get `Σ_{m ∈ G(j), m≠j} alloc[i][m]` > `u_i`
 - `j` would get `Σ_{m ∈ G(i), m≠i} alloc[j][m]` > `u_j`
 
+Compared on the **same size-averaged utility** as welfare, not on raw sums.
+An earlier version of this document claimed the denominators cancel because a
+swap leaves both group sizes unchanged. They do not: each mover lands in a
+group of the *other's* size, so an agent moving from a pair to a trio has its
+own denominator change. Scoring welfare one way and deviations another would
+put two different utility functions on one scorecard.
+
 This deliberately ignores the effect on the other members of either group. A
 blocking pair is a deviation the pair alone can want, which is what makes it a
 **stability** measure rather than an efficiency one — and why it reports
@@ -162,13 +173,32 @@ something the Pareto count does not.
 Count pairs `(i, H)` where `H` is a group with room (`|H| < k`), `H ≠ G(i)`, and
 the move is a strict Pareto improvement.
 
-Because allocations are non-negative, **every member of `H` weakly gains
-automatically**. So the condition reduces to two checks:
+**Correction to an earlier version of this document.** It claimed that because
+allocations are non-negative, every member of `H` weakly gains automatically,
+so only two checks were needed. That is true under raw sums and **false** under
+the size-averaged utility this harness reports: a member of a pair holding
+someone worth 100 drops from `100/2 = 50` to `100/3 = 33.3` when a third
+arrives, and is strictly hurt. Averaging cuts the other way for those left
+behind — a smaller group divides by less, so a departure often helps them.
 
-- `i` strictly gains: `Σ_{m ∈ H} alloc[i][m] > u_i`
-- nobody left behind is hurt: `alloc[m][i] == 0` for every `m ∈ G(i)`, `m ≠ i`
+All three parties are therefore checked, all on the averaged utility:
 
-O(n²) overall. Count moves, not agents.
+- the mover gains: `Σ_{m ∈ H} alloc[i][m] / (|H|+1) > u_i`
+- every arrival is not hurt: `(S_m^H + alloc[m][i]) / (|H|+1) ≥ S_m^H / |H|`
+- everyone left behind is not hurt:
+  `(S_m^G − alloc[m][i]) / (|G|−1) ≥ S_m^G / |G|`
+
+O(n²) overall. Count moves, not agents. The raw-sum version suppressed nearly
+all the signal and reversed the TTC-vs-SD-team ranking at `n=10, k=3`.
+
+**This metric is `None`, not 0, when every group is full.** With `k` dividing
+`n` no destination has room, so a single move is not a feasible deviation and a
+zero says nothing about the mechanism. Reporting `0.0` in the column this
+document mandates for headline runs would read as "all mechanisms are Pareto
+efficient." The two escapes are Pareto-improving *swaps* (a non-goal above) or
+accepting slack ≥ 1 (which re-admits the size tilt), so the metric and the
+headline configuration are simply incompatible — which the harness now says out
+loud rather than hiding behind a zero.
 
 Consequence worth anticipating: a stranded singleton has nobody left behind to
 hurt, so it contributes an improving move for every group with room that
@@ -187,14 +217,20 @@ harness wraps it rather than changing it.
 
 ### SD-join
 
-`g = ceil(n/k)` groups, all empty. Agents in a seeded random order; each joins
-the open group maximising `agent_group_utility`. **An empty group scores 0**, so
-an agent joins an existing group when it has positive average affinity for it
-and starts a fresh one otherwise. Ties broken by the same seeded RNG, matching
-`ttc._argmax`.
+**Correction to an earlier version of this document**, which had groups start
+empty and score an empty group at 0. That rule is vacuous: allocations are
+non-negative, so any occupied open group weakly beats an empty one, agents pile
+into the current group until it fills, and the result is literally
+`random_allocation`'s chunking of the same shuffle — identical to one decimal
+on every metric across 40 seeds. The "all `g` groups end non-empty" claim was
+false under it too.
 
-All `g` groups end non-empty: `g-1` groups hold at most `(g-1)k < n` agents, so
-at least `g` are needed.
+SD-join therefore **seeds one agent per group first, exactly as TTC does**, and
+the `g` anchors are drawn with the same first RNG call TTC makes, so for any
+given seed both mechanisms anchor the identical agents and the comparison
+isolates the allocation rule. Every remaining agent, in seeded random order,
+joins the open group maximising `agent_group_utility`, ties broken by the same
+RNG.
 
 ### SD-team
 
@@ -244,6 +280,19 @@ because they answer different questions:
 
 Both generators must produce allocations that pass `validate_allocations`, at
 whatever budget they are given.
+
+**The rounding remainder must not correlate with agent id.** Handing it to the
+lowest-id target made 93% of agents spend their entire budget on their
+lowest-id partner at `B=3`, so the low end of the budget sweep measured the
+generator's id ordering rather than preference coarseness — reintroducing on
+the input side exactly the bias `ttc._argmax` avoids by tie-breaking with a
+seeded RNG. It goes to the largest fractional parts, ties broken by the RNG.
+
+The inside-clique spend floors every clique-mate at 1 where the budget allows,
+so `noise=0.0` genuinely makes cliques findable. The floor is deliberately off
+everywhere else: zeros carry information, and flooring them all silences the
+Pareto metric at generous budgets. The guarantee lapses when the budget is
+smaller than the clique, by pigeonhole.
 
 No recovery-rate metric. The clustered generator exists because it makes
 instances that *discriminate* between mechanisms, not because the latent cliques

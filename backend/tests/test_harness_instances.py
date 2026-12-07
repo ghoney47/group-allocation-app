@@ -108,3 +108,45 @@ def test_zeros_are_unavoidable_when_the_budget_is_smaller_than_the_roster():
     # 3 over 11 others: at most 3 can be non-zero. Pigeonhole, not a bug.
     alloc = random_instance(12, random.Random(1), budget=3)
     assert sum(1 for p in alloc.values() for v in p.values() if v == 0) > 0
+
+
+def test_the_rounding_remainder_does_not_pile_onto_the_lowest_id():
+    """The remainder must not correlate with agent id.
+
+    Giving it to the lowest-id target made 93% of agents spend their entire
+    budget on their lowest-id partner at B=3 — so the low end of the budget
+    sweep measured the generator's id ordering rather than preference
+    coarseness. `ttc._argmax` is seeded rather than lowest-index for exactly
+    this reason; the generator must not reintroduce the bias on the input side.
+    """
+    for budget in (3, 5, 10):
+        shares = []
+        for seed in range(200):
+            alloc = random_instance(12, random.Random(seed), budget=budget)
+            for points in alloc.values():
+                shares.append(points[min(points)] / budget)
+        mean_share = sum(shares) / len(shares)
+        assert mean_share < 0.25, f"B={budget}: lowest id takes {mean_share:.0%} (fair is 9%)"
+
+
+def test_no_agent_spends_its_whole_budget_on_the_lowest_id_at_scale():
+    alloc_set = [random_instance(12, random.Random(s), budget=3) for s in range(200)]
+    whole = sum(
+        1
+        for alloc in alloc_set
+        for points in alloc.values()
+        if points[min(points)] == 3
+    )
+    assert whole / (200 * 12) < 0.2
+
+
+def test_zero_fraction_has_resolution_across_the_low_budget_range():
+    # Previously 0.727 at B=3, 5 and 10 alike, because the whole outside-clique
+    # spend collapsed onto one target no matter the budget.
+    from backend.testing_harness.metrics import zero_fraction
+
+    fractions = [
+        zero_fraction(clustered_instance(12, 3, rng=random.Random(0), budget=b))
+        for b in (3, 10, 100)
+    ]
+    assert fractions[0] > fractions[1] > fractions[2]

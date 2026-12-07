@@ -22,6 +22,17 @@ from backend.prefs import Allocations, agent_group_utility
 from backend.ttc import allocate_groups
 
 
+def _check(k: int) -> None:
+    """All four mechanisms reject a nonsense group size the same way.
+
+    Without this `sd_team` returned oversized groups at k=0 and
+    `random_allocation` silently returned an empty partition at k=-1, dropping
+    every agent. `ttc` already raised; now they agree.
+    """
+    if k < 1:
+        raise ValueError(f"group size k must be at least 1, got {k}")
+
+
 def _shuffled(alloc: Allocations, seed: int) -> tuple[list[int], random.Random]:
     """A seeded agent order, independent of dict insertion order."""
     rng = random.Random(seed)
@@ -33,6 +44,7 @@ def ttc(
     alloc: Allocations, k: int, seed: int, budget: int = 100
 ) -> list[list[int]]:
     """The project's modified generalized TTC, unchanged."""
+    _check(k)
     groups, _ = allocate_groups(alloc, k, budget, seed)
     return groups
 
@@ -49,11 +61,20 @@ def sd_join(
     means every agent compares real group averages, which is what makes this a
     greedy counterpart to TTC rather than a reshuffle.
     """
-    order, rng = _shuffled(alloc, seed)
-    seeds = ceil(len(order) / k)
-    groups: list[list[int]] = [[agent] for agent in order[:seeds]]
+    _check(k)
+    agents = sorted(alloc)
+    rng = random.Random(seed)
 
-    for agent in order[seeds:]:
+    # Draw the anchors with the same first call TTC makes, so for any given
+    # seed both mechanisms anchor the identical agents and the comparison
+    # isolates the allocation rule. Taking the first g of a full shuffle
+    # coincided with TTC only by accident of CPython's sampling branch.
+    anchors = rng.sample(agents, ceil(len(agents) / k))
+    groups: list[list[int]] = [[agent] for agent in anchors]
+    rest = [a for a in agents if a not in set(anchors)]
+    rng.shuffle(rest)
+
+    for agent in rest:
         open_groups = [i for i, g in enumerate(groups) if len(g) < k]
         scores = {
             i: agent_group_utility(alloc, agent, groups[i]) for i in open_groups
@@ -66,7 +87,15 @@ def sd_join(
 def sd_team(
     alloc: Allocations, k: int, seed: int, budget: int = 100
 ) -> list[list[int]]:
-    """Each dictator in turn assembles its own full team from whoever remains."""
+    """Each dictator in turn assembles its own full team from whoever remains.
+
+    Standard serial dictatorship for team formation: strategyproof, and Pareto
+    efficient under strict preferences when `k` divides `n`. On uneven
+    instances every dictator is forced to take exactly `k-1` teammates, so one
+    that would prefer a smaller group cannot choose it and the efficiency
+    guarantee does not transfer.
+    """
+    _check(k)
     order, _ = _shuffled(alloc, seed)
     unassigned = set(order)
     groups = []
@@ -86,6 +115,7 @@ def random_allocation(
     alloc: Allocations, k: int, seed: int, budget: int = 100
 ) -> list[list[int]]:
     """Shuffle and deal, filling each group to `k` before starting the next."""
+    _check(k)
     order, _ = _shuffled(alloc, seed)
     return [order[i : i + k] for i in range(0, len(order), k)]
 

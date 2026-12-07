@@ -7,20 +7,20 @@ list once and hands the same one to all four.
 
 import random
 from collections import Counter
-from statistics import mean
+from statistics import mean, pstdev
 from typing import Callable, Iterable
 
-from backend.prefs import Allocations
+from backend.prefs import Allocations, validate_allocations
 from backend.testing_harness.instances import clustered_instance
+from backend.testing_harness.mechanisms import MECHANISMS
 from backend.testing_harness.metrics import (
     blocking_pairs,
     pareto_improving_moves,
     welfare,
     zero_fraction,
 )
-from backend.testing_harness.mechanisms import MECHANISMS
 
-METRICS = ("welfare", "blocking_pairs", "pareto_moves")
+FIELDS = ("welfare", "welfare_per_agent", "blocking_pairs", "pareto_moves", "sizes")
 
 
 def evaluate(
@@ -28,14 +28,26 @@ def evaluate(
 ) -> dict[str, object]:
     """The three metrics for one allocation, plus its group-size profile.
 
+    `welfare_per_agent` is reported alongside the total so instances of
+    different sizes are comparable.
+
+    `pareto_moves` is **None, not 0**, when every group is already full. With
+    `k` dividing `n` no destination has room, so a single move is not a
+    feasible deviation at all and zero is a fact about the instance shape
+    rather than about the mechanism. Printing 0 in that case would read as
+    "this mechanism is Pareto efficient", which the number does not support.
+
     The size profile travels with every result because welfare still carries a
     residual size tilt: part of any gap between mechanisms with different size
     profiles is measuring sizes rather than match quality.
     """
+    total = welfare(alloc, groups)
+    has_room = any(len(g) < k for g in groups)
     return {
-        "welfare": welfare(alloc, groups),
+        "welfare": total,
+        "welfare_per_agent": total / sum(len(g) for g in groups),
         "blocking_pairs": blocking_pairs(alloc, groups),
-        "pareto_moves": pareto_improving_moves(alloc, groups, k),
+        "pareto_moves": pareto_improving_moves(alloc, groups, k) if has_room else None,
         "sizes": sorted(len(g) for g in groups),
     }
 
@@ -53,6 +65,7 @@ def compare(
     loop. Mixing the two here would blend instance variance into seed variance
     and make the seed-sensitivity spread meaningless.
     """
+    validate_allocations(alloc, budget)
     seeds = list(seeds)
     results = {}
     for name, mechanism in mechanisms.items():
@@ -60,10 +73,7 @@ def compare(
             evaluate(alloc, mechanism(alloc, k=k, seed=s, budget=budget), k)
             for s in seeds
         ]
-        results[name] = {
-            field: [run[field] for run in runs]
-            for field in (*METRICS, "sizes")
-        }
+        results[name] = {f: [run[f] for run in runs] for f in FIELDS}
     return results
 
 
@@ -83,31 +93,63 @@ def sweep_budgets(
     tie-breaking starts doing the allocating. `zero_fraction` is the direct read
     on that, which is why it is reported beside the metrics.
 
+    Welfare is homogeneous of degree 1 in the budget, so raw welfare rises with
+    the budget for arithmetic reasons alone. `welfare_per_budget` is added to
+    every mechanism's fields: it is the only cross-budget-comparable form, and
+    the one that shows whether match *quality* actually changed.
+
     Each budget gets its own instance built from the same fixed RNG seed, so
-    granularity is the only thing varying across budgets.
+    granularity is the only thing varying across budgets. Note this means one
+    instance draw per budget — averaging over instances is the caller's loop.
     """
     out = {}
     for budget in budgets:
         alloc = clustered_instance(
             n, k, rng=random.Random(0), budget=budget, noise=noise
         )
-        out[budget] = {
-            "zero_fraction": zero_fraction(alloc),
-            "mechanisms": compare(alloc, k, seeds=seeds, budget=budget),
-        }
+        results = compare(alloc, k, seeds=seeds, budget=budget)
+        for fields in results.values():
+            fields["welfare_per_budget"] = [w / budget for w in fields["welfare"]]
+        out[budget] = {"zero_fraction": zero_fraction(alloc), "mechanisms": results}
     return out
 
 
-def print_table(results: dict[str, dict[str, list]], title: str = "") -> None:
-    """One row per mechanism: mean of each metric, and the modal size profile."""
+def _cell(values: list) -> str:
+    """Mean ± population sd, or `n/a` when the metric does not apply."""
+    present = [v for v in values if v is not None]
+    if not present:
+        return "      n/a"
+    spread = pstdev(present) if len(present) > 1 else 0.0
+    return f"{mean(present):>6.1f}±{spread:<4.1f}"
+
+
+def print_table(
+    results: dict[str, dict[str, list]], title: str = "", baseline: str = "ttc"
+) -> None:
+    """One row per mechanism: mean ± sd of each metric, win rate, modal sizes.
+
+    The spread is printed, not just the mean, because the 50-seed default
+    exists to make it visible — a mechanism can show an 18% higher mean while
+    winning only 29 of 50 individual runs with almost entirely overlapping
+    ranges, and a table of means alone gives a reader no way to tell.
+    """
     if title:
         print(f"\n{title}")
-    print(f"{'mechanism':>10} {'welfare':>9} {'blocking':>9} {'pareto':>8}  sizes")
-    print("-" * 56)
+    ref = results.get(baseline, {}).get("welfare_per_agent")
+    print(
+        f"{'mechanism':>10} {'welfare/agent':>14} {'blocking':>12} "
+        f"{'pareto':>12} {'win':>5}  sizes"
+    )
+    print("-" * 78)
     for name, fields in results.items():
+        if ref and name != baseline:
+            wins = sum(a > b for a, b in zip(fields["welfare_per_agent"], ref))
+            win = f"{wins / len(ref):>4.0%}"
+        else:
+            win = "    -"
         modal = Counter(tuple(s) for s in fields["sizes"]).most_common(1)[0][0]
         print(
-            f"{name:>10} {mean(fields['welfare']):>9.1f} "
-            f"{mean(fields['blocking_pairs']):>9.1f} "
-            f"{mean(fields['pareto_moves']):>8.1f}  {list(modal)}"
+            f"{name:>10} {_cell(fields['welfare_per_agent']):>14} "
+            f"{_cell(fields['blocking_pairs']):>12} "
+            f"{_cell(fields['pareto_moves']):>12} {win}  {list(modal)}"
         )

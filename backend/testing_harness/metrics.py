@@ -14,6 +14,17 @@ def _realised(alloc: Allocations, agent: int, group: list[int]) -> int:
     return sum(alloc[agent][m] for m in group if m != agent)
 
 
+def _utility(alloc: Allocations, agent: int, group: list[int]) -> float:
+    """`agent`'s utility for sitting in `group` — realised points over size.
+
+    The single utility notion this module uses. `welfare` averages by group
+    size, so the stability and efficiency metrics must average too: scoring
+    welfare one way and deviations another would put two different utility
+    functions on one scorecard.
+    """
+    return _realised(alloc, agent, group) / len(group)
+
+
 def _index(groups: list[list[int]]) -> dict[int, int]:
     return {agent: i for i, group in enumerate(groups) for agent in group}
 
@@ -44,21 +55,20 @@ def blocking_pairs(alloc: Allocations, groups: list[list[int]]) -> int:
     group: a blocking pair is a deviation the pair alone can want, which is what
     makes this a stability measure rather than an efficiency one.
 
-    Compared on raw sums, not on `welfare`'s size-averaged utility — a swap
-    leaves both group sizes unchanged, so the denominator would cancel anyway.
+    Compared on the same size-averaged utility as `welfare`. The denominators
+    do not cancel: a swap leaves both group *sizes* unchanged, but each mover
+    lands in a group of the other's size, so an agent moving from a pair to a
+    trio has its own denominator change.
     """
     where = _index(groups)
-    current = {
-        agent: _realised(alloc, agent, groups[where[agent]]) for agent in alloc
-    }
-
     count = 0
     for i, j in combinations(sorted(alloc), 2):
         if where[i] == where[j]:
             continue
-        i_swapped = sum(alloc[i][m] for m in groups[where[j]] if m != j)
-        j_swapped = sum(alloc[j][m] for m in groups[where[i]] if m != i)
-        if i_swapped > current[i] and j_swapped > current[j]:
+        mine, theirs = groups[where[i]], groups[where[j]]
+        i_swapped = sum(alloc[i][m] for m in theirs if m != j) / len(theirs)
+        j_swapped = sum(alloc[j][m] for m in mine if m != i) / len(mine)
+        if i_swapped > _utility(alloc, i, mine) and j_swapped > _utility(alloc, j, theirs):
             count += 1
     return count
 
@@ -68,9 +78,13 @@ def pareto_improving_moves(
 ) -> int:
     """Moves of one agent into a group with room that leave nobody worse off.
 
-    Because allocations are non-negative, every member of the destination
-    weakly gains automatically, so only two conditions remain: the mover
-    strictly gains, and everyone left behind gave the mover zero.
+    All three parties are checked, on the size-averaged utility `welfare` uses.
+    Under raw sums the destination's members would gain automatically because
+    allocations are non-negative, and only two checks would be needed — but
+    averaging changes every denominator, so a member of a pair holding someone
+    worth 100 drops from 50 to 33.3 when a third arrives and is strictly hurt.
+    Averaging cuts the other way for those left behind: a smaller group divides
+    by less, so departure often helps them.
 
     Counts moves, not agents — one agent with three legal destinations
     contributes three.
@@ -79,13 +93,31 @@ def pareto_improving_moves(
     count = 0
     for agent in sorted(alloc):
         mine = groups[where[agent]]
-        if any(alloc[m][agent] != 0 for m in mine if m != agent):
-            continue  # someone left behind would be hurt
-        current = _realised(alloc, agent, mine)
         for i, destination in enumerate(groups):
             if i == where[agent] or len(destination) >= k:
                 continue
-            if sum(alloc[agent][m] for m in destination) > current:
+            bigger = len(destination) + 1
+            mover_gains = (
+                sum(alloc[agent][m] for m in destination) / bigger
+                > _utility(alloc, agent, mine)
+            )
+            if not mover_gains:
+                continue
+            arrivals_ok = all(
+                (_realised(alloc, m, destination) + alloc[m][agent]) / bigger
+                >= _utility(alloc, m, destination)
+                for m in destination
+            )
+            if not arrivals_ok:
+                continue
+            smaller = len(mine) - 1
+            leavers_ok = smaller == 0 or all(
+                (_realised(alloc, m, mine) - alloc[m][agent]) / smaller
+                >= _utility(alloc, m, mine)
+                for m in mine
+                if m != agent
+            )
+            if leavers_ok:
                 count += 1
     return count
 

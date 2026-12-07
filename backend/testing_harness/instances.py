@@ -21,8 +21,14 @@ def _spend(
 
     Weights are squared uniforms rather than flat ones, so an agent has clear
     favourites instead of near-equal regard for everyone — flat preferences make
-    every mechanism look the same. The rounding remainder goes to the first
-    target, which keeps the total exact.
+    every mechanism look the same.
+
+    The rounding remainder goes to the **largest fractional parts**, with ties
+    broken by the rng. Handing it to the first target instead correlated
+    preferences with agent id: at a budget of 3 over 11 others, 93% of agents
+    ended up spending their entire budget on their lowest-id partner, so the
+    low end of a budget sweep measured id ordering rather than preference
+    coarseness.
 
     `floor_at_one` guarantees every target at least 1 point when `amount`
     allows it. Only the inside-clique spend asks for it: without the floor the
@@ -51,8 +57,17 @@ def _spend(
         weights = [1.0] * len(targets)
         total = float(len(targets))
 
-    points = [floor + int(spare * w / total) for w in weights]
-    points[0] += amount - sum(points)
+    exact = [spare * w / total for w in weights]
+    points = [floor + int(e) for e in exact]
+
+    leftover = amount - sum(points)
+    if leftover:
+        jitter = [rng.random() for _ in targets]
+        by_fraction = sorted(
+            range(len(targets)), key=lambda i: (-(exact[i] % 1), jitter[i])
+        )
+        for i in by_fraction[:leftover]:
+            points[i] += 1
     return dict(zip(targets, points))
 
 
