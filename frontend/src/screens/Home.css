@@ -1,0 +1,38 @@
+.home-left { flex: 1; justify-content: space-between; }
+.home-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.home-title {
+  margin: 0; display: flex; flex-direction: column;
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(56px, 17vw, 128px); line-height: 0.95;
+}
+.home-mixing { color: var(--yellow); text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--blue); }
+.home-tag { margin: 0; max-width: 320px; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--soft); }
+.home-actions { display: flex; flex-direction: column; gap: 14px; }
+.home-btn { height: 64px; font-size: 22px; }
+.home-note { margin-top: -2px; }
+.home-have-code { font-weight: 700; font-size: 14px; }
+
+@media (min-width: 1024px) {
+  .home-left { width: 620px; }
+  .home-hero { gap: 28px; }
+  .home-tag { font-size: 20px; max-width: 460px; }
+  .home-actions { flex-direction: row; }
+  .home-btn { flex: 1; }
+  .home-note { text-align: left; }
+}
+
+.home-cards { position: relative; align-items: center; justify-content: center; }
+.home-card { position: absolute; background: var(--panel); padding: 18px 22px; display: flex; align-items: center; gap: 14px; box-shadow: 8px 8px 0 #0C0620; }
+@keyframes home-float { 0%,100% { translate: 0 0 } 50% { translate: 0 -10px } }
+.home-card-pair { top: 10%; left: 8%; rotate: -6deg; animation: home-float 4s ease-in-out infinite; }
+.home-card-coins { top: 40%; right: 4%; rotate: 5deg; flex-direction: column; align-items: flex-start; width: 280px; gap: 6px; animation: home-float 5s ease-in-out .6s infinite; }
+.home-card-code { bottom: 8%; left: 18%; rotate: -3deg; background: var(--orange); animation: home-float 4.5s ease-in-out 1.2s infinite; }
+.home-av {
+  width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--c); color: var(--c); background: var(--well);
+  font-family: var(--display); font-size: 20px;
+}
+.home-plus { font-family: var(--display); font-size: 28px; color: var(--yellow); }
+.home-card-label { font-family: var(--display); font-size: 16px; color: var(--green); margin-left: 6px; }
+.home-code { font-size: 72px; line-height: 1; color: var(--bg); }
+.home-stable { border: 3px solid var(--bg); color: var(--bg); padding: 2px 8px; font-family: var(--display); font-size: 14px; rotate: -8deg; }

@@ -1,7 +1,7 @@
 """Preference input contract and Borda scoring.
 
 Every agent distributes a fixed budget `B` over all other agents. That
-allocation *is* the agent's weighted Borda score — there is no separate
+allocation *is* the agent's weighted Borda score; there is no separate
 ordinal-to-points conversion step. The two scoring functions here are the
 Borda aggregation: summing those per-agent allocations in each direction.
 """
@@ -13,7 +13,7 @@ def validate_allocations(alloc: Allocations, budget: int = 100) -> None:
     """Raise ValueError unless every agent spends exactly `budget` on others.
 
     Malformed input is a bug in the caller's data, so it raises rather than
-    being normalised away: a budget that silently rescales would change the
+    being normalized away: a budget that rescales would change the
     mechanism's input without anyone noticing.
     """
     agents = set(alloc)
@@ -75,7 +75,7 @@ def ranking_from_allocation(alloc: Allocations, agent: int) -> list[int]:
     reaches the 1:1 deferred-acceptance mechanism, which uses the order the
     points imply and discards how far apart they are. Ties break by agent id,
     which keeps it deterministic. DA's own contract takes rankings because
-    order is all it consults — requiring allocations would overstate its input.
+    order is all it consults, so requiring allocations would overstate its input.
     """
     return sorted(alloc[agent], key=lambda other: (-alloc[agent][other], other))
 
@@ -83,13 +83,13 @@ def ranking_from_allocation(alloc: Allocations, agent: int) -> list[int]:
 def agent_group_utility(alloc: Allocations, agent: int, group: list[int]) -> float:
     """`agent`'s utility for joining `group`: its *average* affinity for members.
 
-    The averaging is the whole point. Summing over members makes a group's
+    Averaging matters here. Summing over members makes a group's
     attractiveness grow with its size, so three lukewarm members outrank one
     beloved one, every agent prefers whichever group is currently largest, and
-    groups fill one at a time instead of in parallel — which concentrated every
+    groups fill one at a time instead of in parallel, which concentrated every
     unused seat into a single group. See `ttc.allocate_groups`.
 
-    `group_score` is deliberately left as a plain sum: for a fixed group it is
+    `group_score` stays a plain sum: for a fixed group it is
     summed over the same members for every candidate agent, so dividing by the
     group's size is a constant factor and cannot change which agent it ranks
     highest. Only this direction carries the size bias.

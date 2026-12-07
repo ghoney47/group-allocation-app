@@ -1,0 +1,12 @@
+# Render blueprint for mixer.ai (free plan).
+# Free instances sleep after ~15 minutes idle and their files are wiped on
+# restart, so mixers don't survive a restart. Fine for demos; for a real event,
+# switch to a paid plan and add a disk mounted at /data.
+services:
+  - type: web
+    name: mixer-ai
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health

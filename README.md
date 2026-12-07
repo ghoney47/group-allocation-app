@@ -31,7 +31,7 @@ As a note, the budget idea is mimicking the A-CEEI-TP algorithm and its predeces
 7. Recompute scores for groups of remaining agents, and recompute scores for agents for each group
 8. Repeat steps 3–7 until there are no unmatched agents.
 
-The two directions normalise differently, on purpose. Step 4 is a plain sum because for a fixed group it is summed over the same members for every candidate agent, so dividing by group size is a constant factor and cannot change which agent the group ranks highest. Step 3 must be an average: summing an agent's points over a group's members makes a group's attractiveness grow with its size, so we had to average to make a group's size not the determining factor in allocation.
+The two directions are normalized differently. Step 4 is a plain sum because for a fixed group it is summed over the same members for every candidate agent, so dividing by group size is a constant factor and cannot change which agent the group ranks highest. Step 3 must be an average: summing an agent's points over a group's members makes a group's attractiveness grow with its size, so we had to average to make a group's size not the determining factor in allocation.
 
 Because both sides point, cycles can be longer than two, and we go with the group's preference over the individual preference.
 
@@ -55,4 +55,4 @@ python3 -m venv .venv
 .venv/bin/pytest backend/tests
 ```
 
-Agents always submit the same thing — a budget allocation over everyone else — and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.
+Agents always submit the same thing, a budget allocation over everyone else, and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.

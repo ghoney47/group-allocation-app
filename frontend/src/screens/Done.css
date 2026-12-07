@@ -1,0 +1,47 @@
+.done-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 8px; }
+.done-stamp {
+  border: 4px solid var(--green); color: var(--green);
+  padding: 6px 14px; font-family: var(--display);
+  font-size: clamp(40px, 5vw, 64px); line-height: 1; white-space: nowrap;
+}
+.done-msg { margin-top: 10px; max-width: 320px; }
+.done-actions { display: flex; flex-direction: column; gap: 10px; }
+
+.done-right { gap: 16px; }
+.done-coins { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.done-list { max-height: 260px; }
+.done-list > * + * { margin-top: 8px; }
+.done-row { display: flex; align-items: center; gap: 10px; animation: done-in .35s ease-out both; }
+@keyframes done-in { 0% { opacity: 0; transform: translateX(-40px) } 100% { opacity: 1; transform: none } }
+.done-rank { width: 28px; flex-shrink: 0; font-size: 13px; }
+.done-name { width: 92px; flex-shrink: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.done-last { color: var(--muted); font-weight: 600; }
+.done-track { flex: 1; height: 14px; background: var(--panel); position: relative; overflow: hidden; }
+.done-bar { position: absolute; left: 0; top: 0; bottom: 0; transform-origin: left; animation: done-grow .5s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes done-grow { 0% { transform: scaleX(0) } 100% { transform: scaleX(1) } }
+.done-num { width: 32px; flex-shrink: 0; text-align: right; font-size: 14px; color: var(--yellow); }
+
+.done-wait { flex-shrink: 0; }
+.done-wait-row { display: flex; align-items: center; gap: 14px; }
+.done-eq { display: flex; align-items: flex-end; gap: 3px; height: 28px; flex-shrink: 0; }
+.done-eq span { width: 5px; height: 28px; transform-origin: bottom; animation: done-eq .9s ease-in-out infinite; }
+@keyframes done-eq { 0%,100% { transform: scaleY(.3) } 50% { transform: scaleY(1) } }
+.done-wait-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.done-count { font-size: 18px; }
+.done-wait-sub { font-size: 13px; color: var(--soft); }
+
+@media (min-width: 1024px) {
+  .done-left { justify-content: center; gap: 36px; }
+  .done-msg { font-size: 19px; max-width: 380px; }
+  .done-coins { background: var(--panel); padding: 24px; flex: 1; }
+  .done-list { max-height: none; }
+  .done-list > * + * { margin-top: 14px; }
+  .done-name { width: 180px; font-size: 17px; }
+  .done-rank { font-size: 16px; width: 36px; }
+  .done-track { height: 22px; background: var(--well); }
+  .done-num { font-size: 18px; width: 40px; }
+  .done-wait { padding: 18px 22px; }
+  .done-count { font-size: 24px; }
+  .done-eq { height: 36px; }
+  .done-eq span { width: 7px; height: 36px; }
+}

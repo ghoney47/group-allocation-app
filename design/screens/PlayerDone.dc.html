@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locked in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+@keyframes pd-slam{0%{transform:scale(2.2) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.pd-stamp{animation:pd-slam .5s cubic-bezier(.2,.9,.3,1.2) .1s both}
+@keyframes pd-in{0%{opacity:0;transform:translateX(-40px)}100%{opacity:1;transform:translateX(0)}}
+.pd-row{animation:pd-in .35s ease-out both}
+@keyframes pd-bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.pd-eq{transform-origin:bottom;animation:pd-bar .9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pd-stamp,.pd-row,.pd-eq{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 18px; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0">
+<path d="M240 40 L390 190 L240 340" fill="none" stroke="#221449" stroke-width="48"></path>
+<rect x="-60" y="760" width="240" height="16" fill="#FF3D8B" transform="skewX(-30)"></rect>
+<rect x="-40" y="786" width="180" height="16" fill="#29C5FF" transform="skewX(-30)"></rect>
+</svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; position: relative">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 18px">MIXER</span>
+<span style="background: #29C5FF; color: #140A2E; font-family: Bungee, Impact, sans-serif; font-size: 11px; padding: 2px 7px; transform: skewX(-12deg)">.AI</span>
+</div>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">
+<span style="width: 28px; height: 28px; box-sizing: border-box; border: 2px solid #29C5FF; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 10px; color: #29C5FF">AC</span>
+Alex Chen
+</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start; position: relative; padding-top: 8px">
+<span class="pd-stamp" style="border: 4px solid #7CF07A; color: #7CF07A; padding: 6px 14px; font-family: Bungee, Impact, sans-serif; font-size: 44px; line-height: 1; transform: rotate(-6deg)">LOCKED IN</span>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: #D9D0F5; max-width: 300px">Nice. Hang tight until your social chair reveals the groups.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; position: relative">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9E90CC">Where your 100 coins went</p>
+<sc-for list="{{picks}}" as="p" hint-placeholder-count="6">
+<div class="pd-row" style="display: flex; align-items: center; gap: 10px; animation-delay: {{p.delay}}">
+<span style="width: 24px; flex-shrink: 0; font-family: Bungee, Impact, sans-serif; font-size: 13px; color: {{p.rankColor}}">#{{p.rank}}</span>
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.first}}</span>
+<span style="flex: 1; height: 14px; background: #1F1242; position: relative"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{p.width}}; background: {{p.barColor}}"></span></span>
+<span style="width: 28px; flex-shrink: 0; text-align: right; font-family: Bungee, Impact, sans-serif; font-size: 14px; color: #FFE14D">{{p.coins}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="flex: 1"></div>
+
+<div style="background: #1F1242; padding: 14px 16px; display: flex; align-items: center; gap: 14px; position: relative">
+<div aria-hidden="true" style="display: flex; align-items: flex-end; gap: 3px; height: 28px; flex-shrink: 0">
+<span class="pd-eq" style="width: 5px; height: 28px; background: #FF3D8B; animation-delay: 0s"></span>
+<span class="pd-eq" style="width: 5px; height: 28px; background: #FFE14D; animation-delay: .15s"></span>
+<span class="pd-eq" style="width: 5px; height: 28px; background: #29C5FF; animation-delay: .3s"></span>
+<span class="pd-eq" style="width: 5px; height: 28px; background: #7CF07A; animation-delay: .45s"></span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 18px">17 / 26 IN</span>
+<span style="font-size: 13px; color: #D9D0F5">Waiting on the rest of the room</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; position: relative">
+<a href="PlayerRank.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; border: 3px solid #29C5FF; box-sizing: border-box; color: #29C5FF; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 17px">Change my coins</a>
+<p style="margin: 0; font-size: 12px; text-align: center; color: #9E90CC">You can change them until the reveal. This page updates by itself.</p>
+<a href="PlayerReveal.dc.html" style="align-self: center; font-size: 12px; color: #5A4A90; text-decoration: underline">Demo: skip to the reveal</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const coins = [['Maya', 30], ['Priya', 20], ['Sam', 15], ['Tess', 15], ['Ava', 10], ['Emma', 10]];
+let rank = 0;
+let prev = null;
+const picks = coins.map((c, i) => {
+if (c[1] !== prev) { rank = i + 1; prev = c[1]; }
+return {
+rank: rank,
+first: c[0],
+coins: c[1],
+width: Math.round((c[1] / 30) * 100) + '%',
+barColor: rank === 1 ? '#7CF07A' : rank <= 3 ? '#FFE14D' : '#FF3D8B',
+rankColor: rank === 1 ? '#7CF07A' : '#9E90CC',
+delay: (0.4 + i * 0.07).toFixed(2) + 's'
+};
+});
+return { picks: picks };
+}
+}
+</script>
+</body>
+</html>

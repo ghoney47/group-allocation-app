@@ -1,0 +1,36 @@
+.sh-left { gap: 20px; flex-shrink: 0; }
+.sh-head { display: flex; flex-direction: column; gap: 8px; }
+.sh-code-wrap { display: flex; flex-direction: column; gap: 10px; }
+.sh-slab {
+  align-self: flex-start; background: var(--orange); box-shadow: 6px 6px 0 var(--blue);
+  padding: 0 20px; transform: skewX(-10deg);
+}
+.sh-slab .display { display: block; font-size: 72px; line-height: 1.05; color: var(--bg); letter-spacing: 0.04em; }
+
+.sh-right { gap: 20px; }
+.sh-link { display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 8px 8px 8px 14px; flex-shrink: 0; }
+.sh-url { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-copy { height: 44px; padding: 0 16px; border: 0; color: var(--bg); font-family: var(--display); font-size: 15px; cursor: pointer; flex-shrink: 0; }
+
+.sh-msg { display: flex; flex-direction: column; gap: 10px; }
+.sh-bubble {
+  align-self: flex-end; max-width: 290px;
+  background: #2D5BFF; color: #fff; padding: 12px 14px;
+  border-radius: 18px 18px 4px 18px; font-size: 15px; line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sh-msg-btn { align-self: flex-end; padding: 0 16px; }
+
+@media (min-width: 1024px) {
+  .sh-left { width: 520px; gap: 28px; }
+  .sh-slab .display { font-size: 120px; }
+  .sh-desk-cta { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .sh-right { padding-top: 8px; gap: 28px; }
+  .sh-url { font-size: 20px; }
+  .sh-bubble { max-width: 440px; font-size: 17px; }
+  .sh-room {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    border: 3px dashed var(--line); padding: 28px;
+  }
+  .sh-room-url { font-size: clamp(24px, 2.6vw, 44px); line-height: 1.1; color: var(--yellow); text-shadow: 3px 3px 0 var(--pink); overflow-wrap: anywhere; }
+}

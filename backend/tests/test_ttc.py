@@ -11,7 +11,7 @@ def uniform_alloc(n: int) -> dict[int, dict[int, int]]:
     """Every agent splits 100 as evenly as integers allow over the other n-1.
 
     The remainder goes to the lowest ids, so scores are near-identical and
-    tie-breaking does most of the work — a deliberately uninformative roster.
+    tie-breaking does most of the work: an intentionally uninformative roster.
     """
     alloc = {}
     for i in range(n):
@@ -90,8 +90,8 @@ def test_mutual_top_choice_pairs_up():
 
 def test_round_never_places_an_already_assigned_agent():
     # The mechanical content of "seeds never move": a round only ever commits
-    # agents drawn from `unassigned`, so 0 and 1 — seeded apart here, and wanting
-    # only each other — stay where the seeding put them.
+    # agents drawn from `unassigned`, so 0 and 1 (seeded apart here, and wanting
+    # only each other) stay where the seeding put them.
     placements = _run_round(RECIPROCAL, [[0], [1]], {2, 3}, k=2, rng=random.Random(0))
     assert all(a in {2, 3} for _, a in placements)
 
@@ -107,7 +107,7 @@ def test_longer_cycle_resolves_by_group_preference():
     # Hand-built 4-cycle, exercised at the round level so no seed hunting is needed.
     # Agent 2 points at group [0]; group [0] points at agent 3;
     # agent 3 points at group [1]; group [1] points at agent 2.
-    # Group preference wins: [0] takes 3 and [1] takes 2 — NOT what the agents
+    # Group preference wins: [0] takes 3 and [1] takes 2, NOT what the agents
     # pointed at. If agents won instead, this would be [(0, 2), (1, 3)].
     alloc = {
         0: {1: 0, 2: 0, 3: 100},
@@ -194,7 +194,7 @@ def test_random_instances_preserve_round_invariants():
 
 
 def test_a_group_can_be_starved_to_a_singleton():
-    """A one-person group is still reachable — documented, not an accident.
+    """A one-person group is still reachable. Documented, not an accident.
 
     Averaging removed the systematic size bias that used to make this the modal
     outcome, but nothing in the mechanism distributes slack evenly, so ties and

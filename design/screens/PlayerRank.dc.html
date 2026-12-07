@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spend your coins</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#29C5FF;text-decoration:none}a:hover{color:#FFE14D}
+.pr-scroll{display:block !important;overflow-y:scroll !important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#FFE14D #1F1242;padding-right:6px}
+.pr-scroll::-webkit-scrollbar{width:6px}
+.pr-scroll::-webkit-scrollbar-track{background:#1F1242}
+.pr-scroll::-webkit-scrollbar-thumb{background:#FFE14D}
+.pr-btn{width:36px;height:36px;padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:Bungee,Impact,sans-serif;font-size:18px;line-height:1;cursor:pointer;box-sizing:border-box}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 14px; background: #140A2E; color: #F5F0FF; font-family: 'Chakra Petch', Helvetica, Arial, sans-serif; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0">
+<path d="M270 30 L390 150 L270 270" fill="none" stroke="#221449" stroke-width="40"></path>
+</svg>
+
+<div style="display: flex; align-items: center; justify-content: space-between; position: relative">
+<a href="PlayerWho.dc.html" aria-label="Back to pick your name" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #3A2A70; box-sizing: border-box">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 L5 9 L12 16" fill="none" stroke="#F5F0FF" stroke-width="3"></path></svg>
+</a>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">
+<span style="width: 28px; height: 28px; box-sizing: border-box; border: 2px solid #29C5FF; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 10px; color: #29C5FF">AC</span>
+Alex Chen
+</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+<h1 style="margin: 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 0.95">WHO DO YOU<br><span style="color: #FFE14D; text-shadow: 3px 3px 0 #FF3D8B">WANT TO MEET?</span></h1>
+<p style="margin: 0; font-size: 14px; color: #D9D0F5">More coins = you want them more.</p>
+</div>
+
+<div style="background: #1F1242; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; position: relative">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: Bungee, Impact, sans-serif; font-size: 40px; line-height: 1; color: {{leftColor}}">{{left}}</span>
+<span style="font-size: 13px; font-weight: 700; color: #D9D0F5">{{leftLabel}}</span>
+<span style="flex: 1"></span>
+<button type="button" onClick="{{reset}}" style="height: 30px; padding: 0 10px; border: 2px solid #3A2A70; background: transparent; color: #9E90CC; font-family: 'Chakra Petch', Helvetica, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer">Reset</button>
+</div>
+<div style="display: flex; gap: 3px; height: 14px">
+<sc-for list="{{meter}}" as="s" hint-placeholder-count="20">
+<span style="flex: 1; background: {{s.bg}}"></span>
+</sc-for>
+</div>
+</div>
+
+<div class="pr-scroll" style="flex: 1 1 0; min-height: 0; height: 0; position: relative">
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 7px 8px; background: {{p.bg}}; border-left: 4px solid {{p.edge}}">
+<span style="width: 34px; height: 34px; flex-shrink: 0; box-sizing: border-box; border: 2px solid #FF3D8B; background: #2A1A5C; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-size: 12px; color: #FF3D8B">{{p.initials}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15"><span style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span><span style="font-size: 11px; font-weight: 700; color: {{p.rankColor}}">{{p.rank}}</span></span>
+<button type="button" class="pr-btn" onClick="{{p.minus}}"  aria-label="Fewer coins" style="opacity: {{p.minusOp}}; border: 2px solid #3A2A70; background: transparent; color: #F5F0FF">−</button>
+<span style="width: 34px; flex-shrink: 0; text-align: center; font-family: Bungee, Impact, sans-serif; font-size: 18px; color: {{p.coinColor}}">{{p.coins}}</span>
+<button type="button" class="pr-btn" onClick="{{p.plus}}" aria-label="More coins" style="opacity: {{p.plusOp}}; border: 0; background: #FFE14D; color: #140A2E">+</button>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; position: relative">
+<sc-if value="{{ready}}">
+<a href="PlayerDone.dc.html" style="height: 60px; display: flex; align-items: center; justify-content: center; background: #FFE14D; color: #140A2E; box-shadow: 6px 6px 0 #FF3D8B; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 20px">Lock it in</a>
+</sc-if>
+<sc-if value="{{notReady}}">
+<div style="height: 60px; display: flex; align-items: center; justify-content: center; border: 3px dashed #3A2A70; box-sizing: border-box; color: #8F80BF; transform: skewX(-10deg); font-family: Bungee, Impact, sans-serif; font-size: 18px">{{waitLabel}}</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.names = ['Maya Ross', 'Priya Shah', 'Jules Martin', 'Sam Rivera', 'Tess Cole', 'Nina Lopez', 'Ava Kim', 'Bella Hart', 'Cara Diaz', 'Dani Fox', 'Emma Wu', 'Gia Russo'];
+this.start = { 'Maya Ross': 30, 'Priya Shah': 20, 'Sam Rivera': 15 };
+this.state = { coins: { ...this.start } };
+}
+add(name, d) {
+const coins = { ...this.state.coins };
+const spent = Object.values(coins).reduce((a, b) => a + b, 0);
+const cur = coins[name] || 0;
+if (d > 0 && spent + d > 100) return;
+if (d < 0 && cur + d < 0) return;
+coins[name] = cur + d;
+this.setState({ coins: coins });
+}
+renderVals() {
+const coins = this.state.coins;
+const spent = this.names.reduce((a, n) => a + (coins[n] || 0), 0);
+const left = 100 - spent;
+const ranked = this.names.filter((n) => (coins[n] || 0) > 0).sort((x, y) => coins[y] - coins[x]);
+const rankOf = (n) => {
+const c = coins[n] || 0;
+if (!c) return 0;
+return ranked.filter((m) => coins[m] > c).length + 1;
+};
+const rows = this.names.map((n) => {
+const c = coins[n] || 0;
+const r = rankOf(n);
+const parts = n.split(' ');
+return {
+name: n,
+initials: parts[0][0] + parts[1][0],
+coins: c,
+rank: r ? 'Your #' + r : 'Water Polo',
+rankColor: r === 1 ? '#7CF07A' : r ? '#FFE14D' : '#9E90CC',
+coinColor: c ? '#FFE14D' : '#5A4A90',
+bg: c ? '#24154D' : '#1F1242',
+edge: r === 1 ? '#7CF07A' : c ? '#FFE14D' : '#1F1242',
+minusOp: c === 0 ? 0.3 : 1,
+plusOp: left === 0 ? 0.3 : 1,
+minus: () => this.add(n, -5),
+plus: () => this.add(n, 5)
+};
+});
+const meter = [];
+for (let i = 0; i < 20; i++) meter.push({ bg: i < (100 - spent) / 5 ? '#FFE14D' : '#2A1A5C' });
+return {
+rows: rows,
+meter: meter,
+left: left,
+leftColor: left === 0 ? '#7CF07A' : '#FFE14D',
+leftLabel: left === 0 ? 'all spent' : 'coins left',
+reset: () => this.setState({ coins: {} }),
+ready: left === 0,
+notReady: left !== 0,
+waitLabel: 'Spend ' + left + ' more'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ def deferred_acceptance(
 
     Returns `(pairs, unmatched, proposing_pool)`. Pairs are `(a_member,
     b_member)` sorted by `a_member`. Uneven pools leave the surplus side's
-    agents in `unmatched` — they are returned for the admin to decide about,
+    agents in `unmatched`; they are returned for the admin to decide about,
     never paired with each other. `proposing_pool` is reported because the
     result is stable and optimal for whichever side proposed.
     """
