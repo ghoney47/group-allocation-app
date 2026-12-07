@@ -48,6 +48,7 @@ Our testing will try to evaluate how well our algorithm performs and we will als
 | `backend/da.py` | Two-pool Deferred Acceptance for 1:1 matching |
 | `backend/tests/` | 44 tests |
 | `docs/superpowers/specs/` | Full design document, including the amendment that changed step 3 to an average |
+| `dataset/` | The two real preference datasets Wright & Vorobeychik evaluate on, with provenance in `dataset/SOURCES.md` |
 
 ```bash
 python3 -m venv .venv
@@ -56,3 +57,59 @@ python3 -m venv .venv
 ```
 
 Agents always submit the same thing — a budget allocation over everyone else — and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.
+
+### Datasets
+
+Our mechanism can only consume preferences agents hold over *other agents*, so
+the two datasets below are the real data available to us. Both are in
+`dataset/`; `dataset/SOURCES.md` records the download URLs, formats, and
+pitfalls. Wright & Vorobeychik use both, which is why we can place our numbers
+beside theirs.
+
+| | Agents | Values | Team size in [1] |
+|---|---|---|---|
+| **Newfrat** — Newcomb's fraternity, weekly friendship rankings | 17 | ranks, `1` = first preference | $k \in [4, 5]$ |
+| **Freeman** — EIES, count of emails sent between researchers | 32 | message counts, higher = stronger tie | $k \in [5, 6]$ |
+
+The two point in opposite directions, so converting either into our budget
+allocations means flipping one of the scales.
+
+Newfrat is the Michigan Group Study Project: 17 incoming transfer students, none
+previously acquainted, housed together in autumn 1956 and ranking each other
+weekly for 15 weeks (week 9 is missing — school vacation). Newcomb [4] reports
+the study; the rank data itself is Nordlie's dissertation [5], which is why the
+set is often labelled *Newcomb/Nordlie*. White, Boorman and Breiger [6] are the
+best-known re-analysis. Wright & Vorobeychik use the final week only, `NEWC15`.
+
+Freeman is Freeman and Freeman's EIES study [7]: 32 researchers on an early
+electronic messaging system in 1978. Wright & Vorobeychik take the third matrix,
+the message counts, as a proxy for directed tie strength.
+
+Beware of circulating copies of Newfrat that are **reversed in direction** from
+the original, with `17` written on the diagonal. Ours is the UCINET/Pajek
+edition, where `1` is the *most* preferred and the diagonal is `0` — which makes
+the diagonal a quick way to tell the two apart. Note also that [1] cites the
+Newcomb data as "Newcomb, N. 1958" via a now-dead data repository; the initial
+and the venue are both wrong, and we cite [4] and [5] instead.
+
+### References
+
+1. Wright, M., and Vorobeychik, Y. 2015. Mechanism Design for Team Formation.
+   *Proceedings of the Twenty-Ninth AAAI Conference on Artificial Intelligence*
+   (AAAI-15). [arXiv:1501.00715](https://arxiv.org/abs/1501.00715)
+2. Bogomolnaia, A., and Jackson, M. O. 2002. The stability of hedonic coalition
+   structures. *Games and Economic Behavior* 38(2):201–230.
+3. Budish, E. 2011. The combinatorial assignment problem: Approximate
+   competitive equilibrium from equal incomes. *Journal of Political Economy*
+   119(6):1061–1103. — the A-CEEI our budget idea borrows from.
+4. Newcomb, T. M. 1961. *The Acquaintance Process*. New York: Holt, Rinehart &
+   Winston.
+5. Nordlie, P. G. 1958. A longitudinal study of interpersonal attraction in a
+   natural group setting. Unpublished doctoral dissertation, University of
+   Michigan.
+6. White, H. C.; Boorman, S. A.; and Breiger, R. L. 1977. Social structure from
+   multiple networks, I. Blockmodels of roles and positions. *American Journal
+   of Sociology* 81:730–780.
+7. Freeman, S. C., and Freeman, L. C. 1979. *The networkers network: A study of
+   the impact of a new communications medium on sociometric structure.* Social
+   Science Research Reports 46. Irvine, CA: University of California.

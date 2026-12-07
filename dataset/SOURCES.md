@@ -6,7 +6,10 @@ target. Both are agent-over-agent preference data, which is the only shape our
 mechanism can consume.
 
 Source links below are the ones cited in the paper's own bibliography, so these
-are the same files the paper used.
+are the same files the paper used. Its citations for the data are thin, though -
+both point at download pages rather than publications, and the Newcomb entry
+reads "Newcomb, N. 1958" against a now-dead repository, with the wrong initial.
+The originating studies are cited properly below.
 
 ## `newfrat.dat` — Newcomb's fraternity (13.7 kB)
 
@@ -14,7 +17,16 @@ are the same files the paper used.
   (Pajek's UCINET mirror; the live site <http://vlado.fmf.uni-lj.si> times out
   as of 2026-12-06, hence the Wayback copy)
 - **Cite:** Newcomb, T. M. 1961. *The Acquaintance Process.* New York: Holt,
-  Rinehart & Winston.
+  Rinehart & Winston. — reports the study (the Michigan Group Study Project:
+  17 incoming transfer students, none previously acquainted, housed together in
+  autumn 1956).
+- **Also cite:** Nordlie, P. G. 1958. A longitudinal study of interpersonal
+  attraction in a natural group setting. Unpublished doctoral dissertation,
+  University of Michigan. — the weekly rank data itself, hence the set's other
+  name, *Newcomb/Nordlie*.
+- **Best-known re-analysis:** White, H. C.; Boorman, S. A.; and Breiger, R. L.
+  1977. Social structure from multiple networks, I. Blockmodels of roles and
+  positions. *American Journal of Sociology* 81:730-780.
 - **Format:** UCINET DL, `FULLMATRIX DIAGONAL PRESENT`, `N=17 NM=15`.
   15 stacked 17x17 matrices, one per week, labelled `NEWC0`..`NEWC15`.
   Week 9 is absent (school vacation), so the labels skip `NEWC9`.
@@ -27,6 +39,15 @@ are the same files the paper used.
 Ranks are inverted preferences — rank 1 is best. Converting to our budget
 allocations means flipping the scale before normalising to `B`.
 
+**Watch for reversed copies.** Pajek/UCINET documents this file as: "A \"1\"
+indicates first preference, and no ties were allowed." But other distributions
+of the same study ship it *reversed*, where the highest number means the
+greatest liking — the Leiden three-mode copy says so explicitly, and
+`ergm.rank` carries both directions as separate `rank` and `descrank`
+attributes. **The diagonal is the fingerprint:** this edition writes `0` on the
+diagonal, the reversed edition writes `17`. Verified: ours is `0`, so `1` is
+most preferred.
+
 ## `freemans_eies-3_n32.txt` — Freeman's EIES, messages (3.7 kB)
 
 - **Pulled from:** <http://opsahl.co.uk/tnet/datasets/Freemans_EIES-3_n32.txt>
@@ -35,6 +56,7 @@ allocations means flipping the scale before normalising to `B`.
 - **Cite:** Freeman, S. C., and Freeman, L. C. 1979. *The networkers network: A
   study of the impact of a new communications medium on sociometric structure.*
   Social Science Research Reports 46. Irvine, CA: University of California.
+  (Opsahl's page asks for exactly this reference.)
 - **Format:** directed weighted edge list, `sender receiver count`, whitespace
   separated, no header. 460 edges over exactly nodes 1..32.
 - **Values:** number of messages sent from i to j over the study (1978), used
