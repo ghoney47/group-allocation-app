@@ -60,76 +60,104 @@ def print_sweep(sweep: dict) -> None:
     print("rounded to nothing, which is what a small budget actually changes.")
 
 
-def _report_dataset(args: argparse.Namespace, seeds: range) -> None:
-    """One table for a real dataset, at its own fixed agent count.
-
-    `--n` is ignored here: the roster is whatever the file contains, and
-    silently honouring an `--n` the data cannot supply would report a number
-    for an instance that does not exist. `--k` defaults to the team size the
-    paper pairs with this dataset rather than to the synthetic default.
-    """
-    name = args.dataset
-    load = LOADERS[name]
-    meta = PAPER[name]
-    k = args.k if args.k is not None else meta["k"]
-
-    alloc = load(budget=args.budget)
-    low, high = meta["paper_k"]
-    print(
-        f"\n{name}: {len(alloc)} agents, k={k}, B={args.budget}, "
-        f"{len(seeds)} seeds  (paper allows k in [{low}, {high}])"
-    )
-    print_table(compare(alloc, k=k, seeds=seeds, budget=args.budget))
+def _section(
+    title: str,
+    alloc,
+    k: int,
+    args: argparse.Namespace,
+    seeds: range,
+    build=None,
+) -> None:
+    """One table, plus the n/a explanation and the optional sweep beneath it."""
+    print_table(compare(alloc, k=k, seeds=seeds, budget=args.budget), title=title)
 
     if len(alloc) % k == 0:
-        print(f"\nnote: k divides n, so `pareto` reads n/a -- no group has room.")
+        print(
+            f"\nnote: k divides n, so every group is full and `pareto` reads n/a "
+            f"-- a single move is not a feasible deviation."
+        )
 
     if args.sweep:
         print_sweep(
             sweep_budgets(
-                len(alloc), k, budgets=SWEEP_BUDGETS, seeds=seeds,
-                build=lambda budget: load(budget=budget),
+                len(alloc), k, budgets=SWEEP_BUDGETS, seeds=seeds, build=build
             )
         )
 
 
+def _sections(args: argparse.Namespace, seeds: range) -> list[tuple]:
+    """What the report covers: synthetic instances first, then real data.
+
+    Both are included by default. The real datasets are the point of the
+    exercise, so hiding them behind a flag made the plain report quietly
+    incomplete -- it showed two generated instances and nothing measured.
+
+    `--n` and `--k` apply to the synthetic pair only. A dataset's roster is
+    whatever its file holds, and its `k` defaults to the team size the paper
+    pairs with it, so honouring an `--n` the data cannot supply would report a
+    number for an instance that does not exist.
+    """
+    out = []
+
+    if not args.dataset:
+        k = args.k if args.k is not None else 5
+        shape = f"n={args.n} k={k} B={args.budget}, {len(seeds)} seeds"
+        out += [
+            (
+                f"clustered {shape} (Random-similar analogue)",
+                clustered_instance(
+                    args.n, k, rng=random.Random(0), budget=args.budget, noise=0.2
+                ),
+                k,
+                None,
+            ),
+            (
+                f"random {shape} (Random-scattered analogue)",
+                random_instance(args.n, rng=random.Random(0), budget=args.budget),
+                k,
+                None,
+            ),
+        ]
+
+    if not args.synthetic:
+        # LOADERS insertion order, not sorted: the paper presents Newfrat first
+        for name in [args.dataset] if args.dataset else list(LOADERS):
+            load = LOADERS[name]
+            meta = PAPER[name]
+            k = args.k if args.k is not None else meta["k"]
+            alloc = load(budget=args.budget)
+            low, high = meta["paper_k"]
+            out.append(
+                (
+                    f"{name}: {len(alloc)} agents, k={k}, B={args.budget}, "
+                    f"{len(seeds)} seeds  (paper allows k in [{low}, {high}])",
+                    alloc,
+                    k,
+                    (lambda load=load: lambda budget: load(budget=budget))(),
+                )
+            )
+
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--n", type=int, default=20, help="agents (default 20)")
+    p.add_argument("--n", type=int, default=20, help="agents, synthetic only (default 20)")
     p.add_argument("--k", type=int, default=None,
-                   help="group size (default 5, or the paper's k with --dataset)")
+                   help="group size (default 5, or the paper's k for a dataset)")
     p.add_argument("--budget", type=int, default=100, help="budget B (default 100)")
     p.add_argument("--seeds", type=int, default=50, help="seeds per mechanism (default 50)")
     p.add_argument("--sweep", action="store_true", help="also print the budget sweep")
-    p.add_argument(
-        "--dataset", choices=sorted(LOADERS),
-        help="run on a real dataset instead of synthetic instances",
-    )
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--dataset", choices=sorted(LOADERS),
+                       help="only this real dataset")
+    group.add_argument("--synthetic", action="store_true",
+                       help="only the generated instances")
     args = p.parse_args(argv)
 
     seeds = range(args.seeds)
-    if args.dataset:
-        return _report_dataset(args, seeds)
-
-    k = args.k if args.k is not None else 5
-    shape = f"n={args.n} k={k} B={args.budget}, {args.seeds} seeds"
-    instances = (
-        (f"clustered {shape} (Random-similar analogue)",
-         clustered_instance(args.n, k, rng=random.Random(0),
-                            budget=args.budget, noise=0.2)),
-        (f"random {shape} (Random-scattered analogue)",
-         random_instance(args.n, rng=random.Random(0), budget=args.budget)),
-    )
-    for title, alloc in instances:
-        print_table(compare(alloc, k=k, seeds=seeds, budget=args.budget),
-                    title=title)
-
-    if args.n % k == 0:
-        print(f"\nnote: k divides n, so every group is full and `pareto` reads n/a "
-              f"-- a single move is not a feasible deviation. Try --n {args.n + 2}.")
-
-    if args.sweep:
-        print_sweep(sweep_budgets(args.n, k, budgets=SWEEP_BUDGETS, seeds=seeds))
+    for title, alloc, k, build in _sections(args, seeds):
+        _section(title, alloc, k, args, seeds, build=build)
 
 
 if __name__ == "__main__":

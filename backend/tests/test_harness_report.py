@@ -11,12 +11,21 @@ from backend.testing_harness.report import main
 SMALL = ["--n", "10", "--k", "5", "--seeds", "3"]
 
 
-def test_prints_a_table_for_each_instance_class(capsys):
+def test_default_covers_both_synthetic_instances_and_both_real_datasets(capsys):
+    """Regression: the datasets used to sit behind --dataset, so the plain
+    report showed two generated instances and nothing measured."""
     main(SMALL)
     out = capsys.readouterr().out
-    assert out.count("welfare/agent") == 2, "one table per instance class"
+    assert out.count("welfare/agent") == 4, "two synthetic + two real"
+    assert "newfrat: 17 agents" in out and "eies: 32 agents" in out
     for name in ("ttc", "sd_join", "sd_team", "random"):
         assert name in out
+
+
+def test_default_presents_newfrat_before_eies_as_the_paper_does(capsys):
+    main(SMALL)
+    out = capsys.readouterr().out
+    assert out.index("newfrat:") < out.index("eies:")
 
 
 def test_notes_that_pareto_is_na_when_k_divides_n(capsys):
@@ -90,7 +99,20 @@ def test_dataset_sweep_reloads_the_file_at_each_budget(capsys):
         assert f"\n{budget:>7} " in out
 
 
-def test_synthetic_path_is_unchanged_by_the_dataset_flag(capsys):
-    main(["--n", "10", "--k", "5", "--seeds", "2"])
+def test_synthetic_flag_excludes_the_datasets(capsys):
+    main(["--synthetic", "--n", "10", "--k", "5", "--seeds", "2"])
     out = capsys.readouterr().out
-    assert out.count("welfare/agent") == 2 and "newfrat" not in out
+    assert out.count("welfare/agent") == 2
+    assert "newfrat" not in out and "eies" not in out
+
+
+def test_dataset_flag_excludes_the_synthetic_instances(capsys):
+    main(["--dataset", "newfrat", "--seeds", "2"])
+    out = capsys.readouterr().out
+    assert out.count("welfare/agent") == 1
+    assert "clustered" not in out and "eies" not in out
+
+
+def test_dataset_and_synthetic_are_mutually_exclusive():
+    with pytest.raises(SystemExit):
+        main(["--dataset", "newfrat", "--synthetic"])
