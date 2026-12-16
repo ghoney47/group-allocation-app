@@ -46,7 +46,8 @@ Our testing will try to evaluate how well our algorithm performs and we will als
 | `backend/prefs.py` | Budget-allocation validation and the Borda scoring in both directions |
 | `backend/ttc.py` | The group-allocation mechanism above |
 | `backend/da.py` | Two-pool Deferred Acceptance for 1:1 matching |
-| `backend/tests/` | 44 tests |
+| `backend/testing_harness/` | Evaluation harness: four mechanisms, three metrics, instance generation, budget sweep |
+| `backend/tests/` | 157 tests |
 | `docs/superpowers/specs/` | Full design document, including the amendment that changed step 3 to an average |
 | `dataset/` | The two real preference datasets Wright & Vorobeychik evaluate on, with provenance in `dataset/SOURCES.md` |
 
@@ -54,6 +55,8 @@ Our testing will try to evaluate how well our algorithm performs and we will als
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest backend/tests
+.venv/bin/python -m backend.testing_harness.report            # comparison tables
+.venv/bin/python -m backend.testing_harness.report --n 22 --sweep
 ```
 
 Agents always submit the same thing, a budget allocation over everyone else, and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.
