@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from backend.testing_harness.report import main
 
 SMALL = ["--n", "10", "--k", "5", "--seeds", "3"]
@@ -58,3 +60,37 @@ def test_runs_when_invoked_by_path_from_a_foreign_cwd(tmp_path):
     )
     assert done.returncode == 0, done.stderr
     assert "welfare/agent" in done.stdout
+
+
+@pytest.mark.parametrize("name,agents", [("newfrat", 17), ("eies", 32)])
+def test_dataset_flag_reports_the_files_own_roster(capsys, name, agents):
+    main(["--dataset", name, "--seeds", "2"])
+    out = capsys.readouterr().out
+    assert f"{name}: {agents} agents" in out
+    assert "welfare/agent" in out
+
+
+def test_dataset_ignores_n_because_the_roster_comes_from_the_file(capsys):
+    main(["--dataset", "newfrat", "--n", "999", "--seeds", "2"])
+    assert "17 agents" in capsys.readouterr().out
+
+
+def test_dataset_defaults_k_to_the_papers_value_but_honours_an_explicit_k(capsys):
+    main(["--dataset", "newfrat", "--seeds", "2"])
+    assert "k=5" in capsys.readouterr().out
+    main(["--dataset", "newfrat", "--k", "4", "--seeds", "2"])
+    assert "k=4" in capsys.readouterr().out
+
+
+def test_dataset_sweep_reloads_the_file_at_each_budget(capsys):
+    main(["--dataset", "newfrat", "--seeds", "2", "--sweep"])
+    out = capsys.readouterr().out
+    assert "welfare per budget" in out
+    for budget in (10, 100, 1000):
+        assert f"\n{budget:>7} " in out
+
+
+def test_synthetic_path_is_unchanged_by_the_dataset_flag(capsys):
+    main(["--n", "10", "--k", "5", "--seeds", "2"])
+    out = capsys.readouterr().out
+    assert out.count("welfare/agent") == 2 and "newfrat" not in out
