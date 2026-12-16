@@ -1,6 +1,8 @@
 """The report entry point is glue, so one smoke test per output path."""
 
-import pytest
+import subprocess
+import sys
+from pathlib import Path
 
 from backend.testing_harness.report import main
 
@@ -38,3 +40,21 @@ def test_sweep_prints_one_row_per_budget(capsys):
 def test_sweep_is_off_by_default(capsys):
     main(SMALL)
     assert "welfare per budget" not in capsys.readouterr().out
+
+
+def test_runs_when_invoked_by_path_from_a_foreign_cwd(tmp_path):
+    """Regression: absolute `backend.*` imports need the repo root on sys.path.
+
+    `python -m` puts the repo root there; running the file by path puts the
+    file's own directory there instead, so this failed with
+    `ModuleNotFoundError: No module named 'backend'` until report.py adopted
+    the bootstrap server/matching.py already used. Run from tmp_path so a
+    passing result cannot come from the cwd happening to be the repo root.
+    """
+    script = Path(__file__).resolve().parents[2] / "backend/testing_harness/report.py"
+    done = subprocess.run(
+        [sys.executable, str(script), "--n", "10", "--k", "5", "--seeds", "2"],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    assert "welfare/agent" in done.stdout

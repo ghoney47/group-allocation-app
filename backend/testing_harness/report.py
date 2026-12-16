@@ -13,10 +13,27 @@ retyping to see a table, with the instance knobs exposed as flags.
 """
 
 import argparse
+import os
 import random
+import sys
 
-from backend.testing_harness.compare import compare, print_table, sweep_budgets
-from backend.testing_harness.instances import clustered_instance, random_instance
+# Running this by path (`python backend/testing_harness/report.py`) puts this
+# file's own directory on sys.path, not the repo root, so `backend` would not
+# resolve. Same bootstrap server/matching.py uses, for the same reason: an
+# entry point should work however it is invoked.
+sys.path.insert(
+    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
+
+from backend.testing_harness.compare import (  # noqa: E402
+    compare,
+    print_table,
+    sweep_budgets,
+)
+from backend.testing_harness.instances import (  # noqa: E402
+    clustered_instance,
+    random_instance,
+)
 
 SWEEP_BUDGETS = (10, 25, 50, 100, 1000)
 
