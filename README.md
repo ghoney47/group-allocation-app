@@ -47,7 +47,8 @@ Our testing will try to evaluate how well our algorithm performs and we will als
 | `backend/ttc.py` | The group-allocation mechanism above |
 | `backend/da.py` | Two-pool Deferred Acceptance for 1:1 matching |
 | `backend/testing_harness/` | Evaluation harness: four mechanisms, three metrics, instance generation, budget sweep |
-| `backend/tests/` | 157 tests |
+| `backend/testing_harness/datasets.py` | Loads `dataset/` into the budget-allocation form the mechanisms take |
+| `backend/tests/` | 180 tests |
 | `docs/superpowers/specs/` | Full design document, including the amendment that changed step 3 to an average |
 | `dataset/` | The two real preference datasets Wright & Vorobeychik evaluate on, with provenance in `dataset/SOURCES.md` |
 
@@ -57,6 +58,8 @@ python3 -m venv .venv
 .venv/bin/pytest backend/tests
 .venv/bin/python -m backend.testing_harness.report            # comparison tables
 .venv/bin/python -m backend.testing_harness.report --n 22 --sweep
+.venv/bin/python -m backend.testing_harness.report --dataset newfrat   # real data
+.venv/bin/python -m backend.testing_harness.report --dataset eies --sweep
 ```
 
 Agents always submit the same thing, a budget allocation over everyone else, and both mechanisms run off that one roster. The group mechanism uses the magnitudes; the 1:1 mechanism uses only the ordinal ranking those magnitudes imply, so 60/20/20 and 98/1/1 are indistinguishable to it. The 1:1 mechanism additionally needs an admin-supplied split of the roster into two pools, because Deferred Acceptance needs two sides each ranking the other.
@@ -66,16 +69,22 @@ Agents always submit the same thing, a budget allocation over everyone else, and
 Our mechanism can only consume preferences agents hold over *other agents*, so
 the two datasets below are the real data available to us. Both are in
 `dataset/`; `dataset/SOURCES.md` records the download URLs, formats, and
-pitfalls. Wright & Vorobeychik use both, which is why we can place our numbers
-beside theirs.
+pitfalls. `backend/testing_harness/datasets.py` loads them, and
+`--dataset newfrat|eies` runs the harness on them. Wright & Vorobeychik use
+both, which is why we can place our numbers beside theirs.
 
 | | Agents | Values | Team size in [1] |
 |---|---|---|---|
 | **Newfrat** — Newcomb's fraternity, weekly friendship rankings | 17 | ranks, `1` = first preference | $k \in [4, 5]$ |
 | **Freeman** — EIES, count of emails sent between researchers | 32 | message counts, higher = stronger tie | $k \in [5, 6]$ |
 
-The two point in opposite directions, so converting either into our budget
-allocations means flipping one of the scales.
+The two point in opposite directions, so the loader flips Newfrat's ranks and
+takes EIES's counts as-is. Ranks carry no magnitudes, so turning them into a
+budget has to invent the spacing between first and second choice; we use linear
+Borda (`weight = n - rank`), the least opinionated option. Each agent's row is
+then normalised to the budget by largest-remainder apportionment, which means
+these instances capture *relative* regard only: in EIES someone who sent 3171
+messages and someone who sent 8 both get 100 points to spend.
 
 Newfrat is the Michigan Group Study Project: 17 incoming transfer students, none
 previously acquainted, housed together in autumn 1956 and ranking each other

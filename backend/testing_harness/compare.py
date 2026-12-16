@@ -83,6 +83,7 @@ def sweep_budgets(
     budgets: Iterable[int],
     seeds: Iterable[int] = range(50),
     noise: float = 0.2,
+    build: Callable[[int], Allocations] | None = None,
 ) -> dict[int, dict]:
     """Compare every mechanism at each budget, on a fresh instance per budget.
 
@@ -98,15 +99,26 @@ def sweep_budgets(
     every mechanism's fields: it is the only cross-budget-comparable form, and
     the one that shows whether match *quality* actually changed.
 
+    `build` overrides how each budget's instance is made, which is what lets a
+    real dataset be swept: the loaders take a budget, so re-loading the same
+    file at each one isolates integer granularity exactly as the synthetic path
+    does. Default keeps the clustered generator, so `n` and `noise` are unused
+    when `build` is supplied.
+
     Each budget gets its own instance built from the same fixed RNG seed, so
     granularity is the only thing varying across budgets. Note this means one
     instance draw per budget — averaging over instances is the caller's loop.
     """
+    if build is None:
+
+        def build(budget: int) -> Allocations:
+            return clustered_instance(
+                n, k, rng=random.Random(0), budget=budget, noise=noise
+            )
+
     out = {}
     for budget in budgets:
-        alloc = clustered_instance(
-            n, k, rng=random.Random(0), budget=budget, noise=noise
-        )
+        alloc = build(budget)
         results = compare(alloc, k, seeds=seeds, budget=budget)
         for fields in results.values():
             fields["welfare_per_budget"] = [w / budget for w in fields["welfare"]]
